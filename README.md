@@ -232,3 +232,12 @@ recommendations.
 ## Licence
 
 MIT. See `LICENSE`.
+
+
+## Coverage map
+
+Claimia can test major market movement claims, supported chain activity claims, scheduled event claims, stablecoin control claims and coin research claims where Blockchain IQ has evidence.
+
+If a claim is only about one token, Claimia buys only proof relevant to that token. If a claim is about an upcoming token with no reliable Blockchain IQ brief, Claimia stamps that part not enough evidence and spends nothing on it.
+
+Budget modes are simple: Quick check uses ten cents, Deep check uses fifty cents, Research check uses one dollar. One dollar is the hard cap for this contest version.
