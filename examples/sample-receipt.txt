@@ -1,0 +1,53 @@
+────────────────────────────────────────────────────────────────
+  CLAIMIA
+  Paste the claim. Watch the agent buy the evidence.
+  Keep the receipt.
+────────────────────────────────────────────────────────────────
+  17 Dec 2026    Mock run, no money moved
+
+  01  THE CLAIM
+  "Solana activity is collapsing, Bitcoin is already crashing,
+  and a major event will shake the market this week."
+
+  02  THE STAMPS
+
+  01  Solana activity is collapsing
+      [ MIXED ]  confidence 60 of 100
+      The Solana network activity evidence shows Solana over the
+      last week: transactions per week -4.1 percent, active
+      addresses -2.3 percent, fees per week -8.2 percent. The
+      numbers lean the claimed way, but a move of this size is a
+      drift, not the collapse or boom the wording claims.
+
+  02  Bitcoin is already crashing
+      [ SUPPORTED ]  confidence 84 of 100
+      The Market brief shows Bitcoin at -6.4 percent over the
+      last day. The Market brief also shows -9.8 percent over
+      seven days. That move matches the claim.
+
+  03  a major event will shake the market this week
+      [ MIXED ]  confidence 64 of 100
+      The Event risk evidence confirms a major scheduled event:
+      Consumer Price Index (CPI) on 2026-12-20, at the highest
+      importance level. Whether it will shake the market is a
+      prediction no calendar can prove, so the stamp stays
+      mixed.
+
+────────────────────────────────────────────────────────────────
+  03  PAYMENT PROOF
+  Solana network activity ................................ $0.03
+    /api/x402/v1/network/solana-network
+    Simulated payment. No transaction exists.
+  Market brief ........................................... $0.01
+    /api/x402/v1/brief
+    Simulated payment. No transaction exists.
+  Event risk ............................................. $0.05
+    /api/x402/v1/event-risk?days=7&minImportance=2
+    Simulated payment. No transaction exists.
+────────────────────────────────────────────────────────────────
+  ██████████████████░░
+  TOTAL SPENT  $0.09  of $0.10 budget
+  1 cent left unspent. The agent only buys proof it needs.
+  Evidence by Blockchain IQ through x402.
+  Market data and analysis, not investment advice.
+────────────────────────────────────────────────────────────────
