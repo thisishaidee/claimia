@@ -241,3 +241,8 @@ Claimia can test major market movement claims, supported chain activity claims, 
 If a claim is only about one token, Claimia buys only proof relevant to that token. If a claim is about an upcoming token with no reliable Blockchain IQ brief, Claimia stamps that part not enough evidence and spends nothing on it.
 
 Budget modes are simple: Quick check uses ten cents, Deep check uses fifty cents, Research check uses one dollar. One dollar is the hard cap for this contest version.
+
+
+## Model rule
+
+Gemini 3.5 Flash Lite is the recommended model for the agent path because it is fast, low cost and built for scoped tool work. The model helps with language and explanation. Code controls the budget, approved evidence shelf, purchase limit, price checks and numeric verdicts. If the model and the evidence disagree, the evidence wins.
