@@ -1,850 +1,165 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<title>Claimia</title>
-<style>
-  :root {
-    --paper: #121110;
-    --paperSoft: #191713;
-    --ink: #f3eee4;
-    --inkSoft: #d8d0bf;
-    --muted: #aaa08e;
-    --faint: #7e7666;
-    --line: rgba(243, 238, 228, 0.16);
-    --lineSoft: rgba(243, 238, 228, 0.085);
-    --band: rgba(243, 238, 228, 0.045);
-    --violet: #c7a8f5;
-    --violetDeep: #8b5cf6;
-    --green: #9fc9aa;
-    --red: #dfa18d;
-    --grey: #b5ab98;
-    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-    --sans: "Avenir Next", Avenir, -apple-system, "Segoe UI", system-ui, sans-serif;
-    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    position: relative;
-    margin: 0;
-    min-height: 100vh;
-    overflow-x: hidden;
-    padding: 78px 28px 104px;
-    color: var(--ink);
-    font-family: var(--sans);
-    font-weight: 340;
-    line-height: 1.6;
-    background-color: #5a3d27;
-    background-image:
-      linear-gradient(112deg, rgba(255, 226, 192, 0.2) 0%, rgba(255, 226, 192, 0.04) 34%, rgba(24, 14, 8, 0.14) 68%, rgba(24, 14, 8, 0.44) 100%),
-      linear-gradient(148deg, #966f47 0%, #735134 34%, #4c3421 70%, #2b1c12 100%);
-  }
-  .scene {
-    position: relative;
-    z-index: 1;
-    width: min(724px, 100%);
-    margin: 0 auto;
-  }
-  .sheet {
-    position: relative;
-    overflow: hidden;
-    padding: 54px 54px 46px;
-    border: 1px solid rgba(255, 246, 230, 0.09);
-    border-radius: 2px;
-    background:
-      linear-gradient(104deg, rgba(255, 231, 199, 0.075) 0%, rgba(255, 231, 199, 0) 31%, rgba(0, 0, 0, 0.12) 76%, rgba(0, 0, 0, 0.28) 100%),
-      linear-gradient(180deg, #1a1814 0%, var(--paperSoft) 24%, var(--paper) 58%, #0f0e0d 100%);
-    box-shadow:
-      0 1px 1px rgba(255, 240, 220, 0.08),
-      14px 24px 34px rgba(24, 13, 6, 0.42),
-      38px 64px 96px rgba(18, 9, 4, 0.58),
-      72px 110px 150px rgba(10, 5, 2, 0.34);
-    transform: rotate(-0.28deg);
-    transform-origin: 50% 0;
-  }
-  .sheet::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    background:
-      linear-gradient(112deg, rgba(255, 226, 190, 0.09) 0%, rgba(255, 226, 190, 0) 28%, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, 0.2) 100%),
-      repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.012) 0 1px, rgba(0, 0, 0, 0) 1px 4px);
-  }
-  .sheet::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    z-index: 3;
-    background: linear-gradient(90deg, rgba(255, 242, 224, 0.02), rgba(255, 242, 224, 0.24), rgba(255, 242, 224, 0.03));
-    pointer-events: none;
-  }
-  .sheetContent { position: relative; z-index: 1; }
-  .top {
-    display: grid;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-    gap: 42px;
-    align-items: start;
-  }
-  .brandLine {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .brandMark {
-    width: 27px;
-    height: 27px;
-    flex: 0 0 auto;
-    border: 1px solid rgba(199, 168, 245, 0.58);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--violet);
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: 14px;
-    line-height: 1;
-  }
-  .brand h1 {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 540;
-    letter-spacing: 0.22em;
-    line-height: 1.15;
-  }
-  .descriptor {
-    margin: 12px 0 0;
-    color: var(--inkSoft);
-    font-size: 12.5px;
-    line-height: 1.65;
-  }
-  .descriptorMuted {
-    margin: 2px 0 0;
-    color: var(--muted);
-    font-size: 11.5px;
-    line-height: 1.65;
-  }
-  .documentHead { text-align: right; }
-  .documentWord {
-    margin: 0;
-    font-size: 36px;
-    font-weight: 300;
-    letter-spacing: 0.1em;
-    line-height: 1.05;
-    color: var(--ink);
-  }
-  .receiptNumber {
-    margin: 9px 0 0;
-    color: var(--muted);
-    font-size: 11.5px;
-    letter-spacing: 0.08em;
-    font-variant-numeric: tabular-nums;
-  }
-  .issueMeta {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 24px;
-    margin-top: 24px;
-    text-align: right;
-  }
-  .tinyLabel {
-    display: block;
-    color: var(--faint);
-    font-size: 9px;
-    font-weight: 560;
-    letter-spacing: 0.24em;
-    line-height: 1.4;
-    text-transform: uppercase;
-  }
-  .metaValue {
-    display: block;
-    margin-top: 3px;
-    color: var(--inkSoft);
-    font-size: 12.5px;
-    line-height: 1.45;
-    font-variant-numeric: tabular-nums;
-  }
-  .metaColumns {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 54px;
-    margin-top: 38px;
-    padding-top: 28px;
-    border-top: 1px solid var(--line);
-  }
-  .metaColumns h2 {
-    margin: 8px 0 7px;
-    font-size: 15px;
-    font-weight: 540;
-    line-height: 1.4;
-    color: var(--ink);
-  }
-  .metaLines {
-    margin: 0;
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.72;
-  }
-  .metaLines strong {
-    color: var(--inkSoft);
-    font-weight: 520;
-    font-variant-numeric: tabular-nums;
-  }
-  .label {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 42px 0 18px;
-    color: var(--muted);
-    font-size: 9.5px;
-    font-weight: 580;
-    letter-spacing: 0.27em;
-    line-height: 1.4;
-  }
-  .labelNumber {
-    color: var(--faint);
-    font-family: var(--serif);
-    font-size: 13px;
-    font-style: italic;
-    font-weight: 400;
-    letter-spacing: 0;
-  }
-  .labelRule { flex: 1; border-top: 1px solid var(--lineSoft); }
-  .claimBlock {
-    position: relative;
-    padding-left: 22px;
-  }
-  .claimBlock::before {
-    content: "";
-    position: absolute;
-    top: 5px;
-    bottom: 5px;
-    left: 0;
-    width: 1px;
-    background: linear-gradient(180deg, rgba(199, 168, 245, 0), rgba(199, 168, 245, 0.72), rgba(199, 168, 245, 0));
-  }
-  .original {
-    margin: 0;
-    max-width: 94%;
-    color: var(--ink);
-    font-family: var(--serif);
-    font-size: 26px;
-    font-style: italic;
-    font-weight: 400;
-    line-height: 1.43;
-  }
-  .tableWrap { margin-top: 4px; }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    table-layout: fixed;
-    font-variant-numeric: tabular-nums;
-  }
-  th {
-    padding: 9px 10px;
-    background: var(--band);
-    color: var(--faint);
-    font-size: 8.5px;
-    font-weight: 580;
-    letter-spacing: 0.2em;
-    line-height: 1.4;
-    text-align: right;
-    text-transform: uppercase;
-  }
-  th:first-child { padding-left: 12px; text-align: left; }
-  th:last-child { padding-right: 12px; }
-  td {
-    padding: 16px 10px 14px;
-    border-bottom: 1px solid var(--lineSoft);
-    vertical-align: top;
-  }
-  td:first-child { padding-left: 12px; }
-  td:last-child { padding-right: 12px; }
-  .itemTitle {
-    display: block;
-    color: var(--ink);
-    font-size: 14.5px;
-    font-weight: 520;
-    line-height: 1.42;
-  }
-  .itemNote {
-    display: block;
-    margin-top: 4px;
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.58;
-  }
-  .numberCell,
-  .amountCell {
-    color: var(--inkSoft);
-    font-size: 13.5px;
-    line-height: 1.5;
-    text-align: right;
-    white-space: nowrap;
-  }
-  .amountCell { color: var(--ink); font-weight: 540; }
-  .refusedRow .itemTitle,
-  .refusedRow .numberCell,
-  .refusedRow .amountCell { color: var(--grey); }
-  .refusedClaim { color: var(--inkSoft); font-style: italic; }
-  .emptyCell { color: var(--muted); font-size: 13px; }
-  .totals {
-    width: min(330px, 72%);
-    margin: 18px 0 0 auto;
-  }
-  .totalRow {
-    display: flex;
-    justify-content: space-between;
-    gap: 24px;
-    padding: 5px 0;
-    color: var(--muted);
-    font-size: 12.5px;
-    line-height: 1.55;
-    font-variant-numeric: tabular-nums;
-  }
-  .totalRow span:last-child { color: var(--inkSoft); text-align: right; }
-  .heroTotal {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 24px;
-    margin-top: 10px;
-    padding-top: 16px;
-    border-top: 1px solid var(--line);
-  }
-  .heroLabel {
-    color: var(--muted);
-    font-size: 9.5px;
-    font-weight: 580;
-    letter-spacing: 0.27em;
-    line-height: 1.4;
-  }
-  .heroValue {
-    color: var(--violet);
-    font-family: var(--serif);
-    font-size: 40px;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-  }
-  .budget { margin-top: 16px; }
-  .budgetTrack {
-    height: 3px;
-    overflow: hidden;
-    border-radius: 999px;
-    background: rgba(243, 238, 228, 0.13);
-  }
-  .budgetFill {
-    height: 100%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--violetDeep), var(--violet));
-  }
-  .budgetCaption {
-    display: flex;
-    justify-content: space-between;
-    gap: 14px;
-    flex-wrap: wrap;
-    margin-top: 9px;
-    color: var(--muted);
-    font-size: 11.5px;
-    line-height: 1.55;
-    font-variant-numeric: tabular-nums;
-  }
-  .budgetCaption strong { color: var(--ink); font-weight: 540; }
-  .verdict {
-    padding: 21px 0 12px;
-    border-bottom: 1px solid var(--lineSoft);
-  }
-  .verdict:last-of-type { border-bottom: none; }
-  .verdictHead {
-    display: grid;
-    grid-template-columns: 28px minmax(0, 1fr) auto;
-    gap: 14px;
-    align-items: start;
-  }
-  .verdictNumber {
-    padding-top: 3px;
-    color: var(--faint);
-    font-family: var(--serif);
-    font-size: 14px;
-    font-style: italic;
-    line-height: 1.4;
-  }
-  .claim {
-    margin: 0;
-    color: var(--ink);
-    font-family: var(--serif);
-    font-size: 19px;
-    line-height: 1.42;
-  }
-  .stamp {
-    display: inline-block;
-    margin-top: 2px;
-    padding: 5px 11px;
-    border: 1.5px solid currentColor;
-    outline: 1px solid currentColor;
-    outline-offset: 2.5px;
-    border-radius: 3px;
-    background: rgba(255, 255, 255, 0.018);
-    box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.025);
-    font-size: 10.5px;
-    font-weight: 620;
-    letter-spacing: 0.16em;
-    line-height: 1.35;
-    white-space: nowrap;
-    opacity: 0.96;
-  }
-  .supported { color: var(--green); }
-  .contradicted { color: var(--red); }
-  .mixed { color: var(--violet); }
-  .unknown { color: var(--grey); }
-  .confidenceRow {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    margin: 16px 0 0 42px;
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.5;
-    font-variant-numeric: tabular-nums;
-  }
-  .confidenceTrack {
-    display: inline-block;
-    width: 54px;
-    height: 3px;
-    overflow: hidden;
-    border-radius: 999px;
-    background: rgba(243, 238, 228, 0.14);
-  }
-  .confidenceFill {
-    display: block;
-    height: 100%;
-    border-radius: 999px;
-    background: rgba(199, 168, 245, 0.78);
-  }
-  .explanation {
-    margin: 12px 0 6px 42px;
-    max-width: 96%;
-    color: var(--inkSoft);
-    font-size: 14.5px;
-    line-height: 1.72;
-  }
-  .evidenceLine {
-    margin: 0 0 10px 42px;
-    color: var(--faint);
-    font-size: 11px;
-    letter-spacing: 0.07em;
-    line-height: 1.6;
-  }
-  .closingColumns {
-    display: grid;
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-    gap: 48px;
-    margin-top: 8px;
-    padding-top: 26px;
-    border-top: 1px solid var(--line);
-  }
-  .closingColumns h2 {
-    margin: 0 0 14px;
-    color: var(--muted);
-    font-size: 9.5px;
-    font-weight: 580;
-    letter-spacing: 0.26em;
-    line-height: 1.4;
-  }
-  .proofItem {
-    padding: 0 0 13px;
-    margin-bottom: 13px;
-    border-bottom: 1px solid var(--lineSoft);
-  }
-  .proofItem:last-child { margin-bottom: 0; border-bottom: none; }
-  .proofTop {
-    display: flex;
-    justify-content: space-between;
-    gap: 18px;
-    align-items: baseline;
-  }
-  .proofTitle { color: var(--ink); font-size: 13.5px; font-weight: 520; line-height: 1.45; }
-  .proofPrice {
-    color: var(--inkSoft);
-    font-size: 13px;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  .path {
-    margin: 4px 0 0;
-    color: var(--faint);
-    font-family: var(--mono);
-    font-size: 10.5px;
-    line-height: 1.55;
-    overflow-wrap: anywhere;
-  }
-  .proof {
-    margin: 3px 0 0;
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.58;
-    overflow-wrap: anywhere;
-  }
-  .hash { color: var(--inkSoft); font-family: var(--mono); font-size: 10.5px; }
-  .smallCopy {
-    margin: 0 0 11px;
-    color: var(--muted);
-    font-size: 12.5px;
-    line-height: 1.72;
-  }
-  .smallCopy strong { color: var(--inkSoft); font-weight: 540; }
-  .signoff {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.72fr);
-    gap: 48px;
-    margin-top: 34px;
-    padding-top: 24px;
-    border-top: 1px solid var(--line);
-  }
-  .keep {
-    margin: 0;
-    color: var(--ink);
-    font-size: 15px;
-    font-weight: 540;
-    line-height: 1.45;
-  }
-  .signoffNote {
-    margin: 5px 0 0;
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.65;
-  }
-  .agentMark { text-align: right; }
-  .agentSeal {
-    width: 34px;
-    height: 34px;
-    margin: 0 0 9px auto;
-    border: 1px solid rgba(199, 168, 245, 0.58);
-    box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px rgba(199, 168, 245, 0.28);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--violet);
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: 16px;
-    line-height: 1;
-    transform: rotate(-4deg);
-  }
-  .signature {
-    margin: 0;
-    color: var(--inkSoft);
-    font-family: var(--serif);
-    font-size: 19px;
-    font-style: italic;
-    line-height: 1.35;
-  }
-  .agentLabel {
-    margin: 3px 0 0;
-    color: var(--faint);
-    font-size: 10.5px;
-    line-height: 1.55;
-  }
-  .muted { color: var(--muted); }
-  @media (max-width: 560px) {
-    body { padding: 54px 18px 72px; }
-    .sheet {
-      padding: 36px 22px 34px;
-      transform: rotate(-0.18deg);
-      box-shadow:
-        10px 20px 30px rgba(24, 13, 6, 0.42),
-        26px 48px 78px rgba(18, 9, 4, 0.56),
-        44px 82px 116px rgba(10, 5, 2, 0.32);
-    }
-    .top { gap: 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr); }
-    .brandLine { gap: 9px; }
-    .brandMark { width: 23px; height: 23px; font-size: 12px; }
-    .brand h1 { font-size: 14px; letter-spacing: 0.13em; }
-    .descriptor { font-size: 11.5px; }
-    .descriptorMuted { font-size: 10.5px; }
-    .documentWord { font-size: 23px; letter-spacing: 0.04em; }
-    .receiptNumber { font-size: 10px; letter-spacing: 0.03em; }
-    .issueMeta { gap: 12px; margin-top: 18px; grid-template-columns: 0.9fr 1.1fr; }
-    .metaValue { font-size: 11.5px; }
-    .metaColumns { gap: 24px; margin-top: 30px; padding-top: 23px; }
-    .metaColumns h2 { font-size: 13.5px; }
-    .metaLines { font-size: 11px; line-height: 1.68; }
-    .label { margin-top: 35px; }
-    .claimBlock { padding-left: 17px; }
-    .original { max-width: 100%; font-size: 21.5px; }
-    th { padding: 8px 4px; font-size: 7.2px; letter-spacing: 0.08em; }
-    th:first-child { padding-left: 8px; }
-    th:last-child { padding-right: 8px; }
-    td { padding: 14px 4px 12px; }
-    td:first-child { padding-left: 8px; }
-    td:last-child { padding-right: 8px; }
-    .itemTitle { font-size: 13.5px; }
-    .itemNote { font-size: 11.5px; }
-    .numberCell, .amountCell { font-size: 12.5px; }
-    .totals { width: 82%; }
-    .heroValue { font-size: 34px; }
-    .verdictHead {
-      grid-template-columns: 24px minmax(0, 1fr);
-      gap: 10px;
-    }
-    .verdictHead .stamp {
-      grid-column: 2;
-      justify-self: start;
-      margin-top: 4px;
-    }
-    .claim { font-size: 17.5px; }
-    .confidenceRow, .explanation, .evidenceLine { margin-left: 34px; }
-    .explanation { font-size: 14px; }
-    .closingColumns { grid-template-columns: 1fr; gap: 30px; }
-    .signoff { gap: 26px; }
-  }
-  @media print {
-    body { padding: 0; background: #ffffff; }
-    .scene { max-width: none; }
-    .sheet {
-      box-shadow: none;
-      transform: none;
-      print-color-adjust: exact;
-      -webkit-print-color-adjust: exact;
-    }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claimia receipt: $0.09 of evidence, three claims stamped</title>
+  <meta name="description" content="A Claimia receipt. One crypto claim split into three, $0.09 spent of a $0.10 budget on Blockchain IQ evidence through x402, each part stamped.">
+  <meta name="theme-color" content="#2b211b">
+  <meta property="og:title" content="Claimia receipt">
+  <meta property="og:description" content="Three claims stamped. $0.09 spent of a $0.10 budget. Keep the receipt.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://claimia.vercel.app/live-receipt.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300..500&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/claimia.css">
 </head>
-<body>
-  <div class="scene">
-    <main class="sheet">
-      <div class="sheetContent">
-        <header class="top">
-          <div class="brand">
-            <div class="brandLine">
-              <span class="brandMark" aria-hidden="true">R</span>
-              <h1>CLAIMIA</h1>
-            </div>
-            <p class="descriptor">Evidence bought. Claims stamped.</p>
-            <p class="descriptorMuted">Paste the claim. Watch the agent buy the evidence.</p>
-            <p class="descriptorMuted">Evidence by Blockchain IQ through x402.</p>
-          </div>
-          <div class="documentHead">
-            <p class="documentWord">RECEIPT</p>
-            <p class="receiptNumber">RCP 20261217 7437</p>
-            <div class="issueMeta">
-              <div>
-                <span class="tinyLabel">Issued</span>
-                <span class="metaValue">17 Dec 2026</span>
-              </div>
-              <div>
-                <span class="tinyLabel">Run</span>
-                <span class="metaValue">Live run</span>
-              </div>
-            </div>
-          </div>
-        </header>
+<body class="receipt">
+  <main class="sheet narrow">
 
-        <section class="metaColumns" aria-label="Receipt details">
-          <div>
-            <span class="tinyLabel">Claim under review</span>
-            <h2>3 claims separated</h2>
-            <p class="metaLines">
-              Source: pasted claim<br>
-              Evidence: Blockchain IQ<br>
-              Stamps: supported, mixed or refused
-            </p>
-          </div>
-          <div>
-            <span class="tinyLabel">Evidence plan</span>
-            <h2>$0.09 of evidence selected</h2>
-            <p class="metaLines">
-              Budget: <strong>$0.10</strong><br>
-              Evidence items: <strong>3</strong><br>
-              Settlement: <strong>USDC on Base</strong>
-            </p>
-          </div>
-        </section>
-
-        <div class="label"><span class="labelNumber">01</span><span>THE CLAIM</span><span class="labelRule"></span></div>
-        <div class="claimBlock">
-          <p class="original">&ldquo;Solana activity is collapsing, Bitcoin is already crashing, and a major event will shake the market this week.&rdquo;</p>
-        </div>
-
-        <div class="label"><span class="labelNumber">02</span><span>THE SHOPPING LIST</span><span class="labelRule"></span></div>
-        <div class="tableWrap">
-          <table>
-            <colgroup>
-              <col style="width: 50%">
-              <col style="width: 15%">
-              <col style="width: 18%">
-              <col style="width: 17%">
-            </colgroup>
-            <thead>
-              <tr>
-                <th scope="col">Evidence</th>
-                <th scope="col">Checks</th>
-                <th scope="col">Price</th>
-                <th scope="col">Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              
-          <tr>
-            <td class="evidenceCell">
-              <span class="itemTitle">Solana network activity</span>
-              <span class="itemNote">Weekly activity metrics for the network claim: Solana activity is collapsing</span>
-            </td>
-            <td class="numberCell">1</td>
-            <td class="numberCell">$0.03</td>
-            <td class="amountCell">$0.03</td>
-          </tr>
-
-          <tr>
-            <td class="evidenceCell">
-              <span class="itemTitle">Market brief</span>
-              <span class="itemNote">Price movement for the market claim: Bitcoin is already crashing</span>
-            </td>
-            <td class="numberCell">1</td>
-            <td class="numberCell">$0.01</td>
-            <td class="amountCell">$0.01</td>
-          </tr>
-
-          <tr>
-            <td class="evidenceCell">
-              <span class="itemTitle">Event risk</span>
-              <span class="itemNote">Scheduled events for the next seven days, to test: a major event will shake the market this week</span>
-            </td>
-            <td class="numberCell">1</td>
-            <td class="numberCell">$0.05</td>
-            <td class="amountCell">$0.05</td>
-          </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <section class="totals" aria-label="Totals">
-          <div class="totalRow"><span>Evidence planned</span><span>$0.09</span></div>
-          <div class="totalRow"><span>Budget</span><span>$0.10</span></div>
-          <div class="totalRow"><span>Held back</span><span>$0.01</span></div>
-          <div class="heroTotal">
-            <span class="heroLabel">TOTAL SPENT</span>
-            <span class="heroValue">$0.09</span>
-          </div>
-          <div class="budget">
-            <div class="budgetTrack"><div class="budgetFill" style="width: 90%"></div></div>
-            <div class="budgetCaption">
-              <span><strong>$0.09</strong> planned of $0.10 budget</span>
-              <span>1 cent held back</span>
-            </div>
-          </div>
-        </section>
-
-        <div class="label"><span class="labelNumber">03</span><span>FINDINGS · THE STAMPS</span><span class="labelRule"></span></div>
-        
-      <section class="verdict">
-        <div class="verdictHead">
-          <span class="verdictNumber">01</span>
-          <p class="claim">Solana activity is collapsing</p>
-          <span class="stamp mixed" style="transform: rotate(-1.7deg)">MIXED</span>
-        </div>
-        <div class="confidenceRow">
-          <span class="confidenceTrack"><span class="confidenceFill" style="width: 60%"></span></span>
-          <span>confidence 60 of 100</span>
-        </div>
-        <p class="explanation">The Solana network activity evidence shows Solana over the last week: transactions per week -19.9 percent, transaction success rate +3.4 percent, block time +11.4 percent. The numbers lean the claimed way, but a move of this size is a drift, not the collapse or boom the wording claims.</p>
-        <p class="evidenceLine">Evidence: Solana network activity</p>
-      </section>
-
-      <section class="verdict">
-        <div class="verdictHead">
-          <span class="verdictNumber">02</span>
-          <p class="claim">Bitcoin is already crashing</p>
-          <span class="stamp contradicted" style="transform: rotate(1.25deg)">CONTRADICTED</span>
-        </div>
-        <div class="confidenceRow">
-          <span class="confidenceTrack"><span class="confidenceFill" style="width: 84%"></span></span>
-          <span>confidence 84 of 100</span>
-        </div>
-        <p class="explanation">The Market brief shows Bitcoin at +8.4 percent over the last day. The Market brief also shows -2.7 percent over seven days. That move goes against the claim.</p>
-        <p class="evidenceLine">Evidence: Market brief</p>
-      </section>
-
-      <section class="verdict">
-        <div class="verdictHead">
-          <span class="verdictNumber">03</span>
-          <p class="claim">a major event will shake the market this week</p>
-          <span class="stamp mixed" style="transform: rotate(-1.7deg)">MIXED</span>
-        </div>
-        <div class="confidenceRow">
-          <span class="confidenceTrack"><span class="confidenceFill" style="width: 64%"></span></span>
-          <span>confidence 64 of 100</span>
-        </div>
-        <p class="explanation">The Event risk evidence confirms a major scheduled event: ECB rate decision on 2026-12-17, at the highest importance level. Whether it will shake the market is a prediction no calendar can prove, so the stamp stays mixed.</p>
-        <p class="evidenceLine">Evidence: Event risk</p>
-      </section>
-
-        <div class="label"><span class="labelNumber">04</span><span>PROOF AND READING</span><span class="labelRule"></span></div>
-        <section class="closingColumns">
-          <div>
-            <h2>PAYMENT PROOF</h2>
-            
-        <div class="proofItem">
-          <div class="proofTop">
-            <span class="proofTitle">Solana network activity</span>
-            <span class="proofPrice">$0.03</span>
-          </div>
-          <p class="path">/api/x402/v1/network/solana-network</p>
-          <p class="proof">Transaction <span class="hash">0x47e8db9b994cd16021bc3cbc4e7642c0d9cd03047b221014dc0f4ec9c23d0cf3</span></p>
-          <p class="proof">Payer <span class="hash">0x88CBEE464d3c77BCc8FF5Fa90d59756bCaC35002</span></p>
-        </div>
-
-        <div class="proofItem">
-          <div class="proofTop">
-            <span class="proofTitle">Market brief</span>
-            <span class="proofPrice">$0.01</span>
-          </div>
-          <p class="path">/api/x402/v1/brief</p>
-          <p class="proof">Transaction <span class="hash">0x0d816f0c134dff66ecb0c0a8b4e0e9810b50e3862e2887b111315cc78d02b04e</span></p>
-          <p class="proof">Payer <span class="hash">0x88CBEE464d3c77BCc8FF5Fa90d59756bCaC35002</span></p>
-        </div>
-
-        <div class="proofItem">
-          <div class="proofTop">
-            <span class="proofTitle">Event risk</span>
-            <span class="proofPrice">$0.05</span>
-          </div>
-          <p class="path">/api/x402/v1/event-risk?days=7&amp;minImportance=2</p>
-          <p class="proof">Transaction <span class="hash">0x1b264894a7a147e84b2174a3e6d4c359ddae12928a98cbbacaf0eb6aaff7ca45</span></p>
-          <p class="proof">Payer <span class="hash">0x88CBEE464d3c77BCc8FF5Fa90d59756bCaC35002</span></p>
-        </div>
-          </div>
-          <div>
-            <h2>HOW TO READ THIS</h2>
-            <p class="smallCopy"><strong>Supported</strong> means the evidence matches the claim.</p>
-            <p class="smallCopy"><strong>Mixed</strong> means part holds and part does not.</p>
-            <p class="smallCopy"><strong>Not enough evidence</strong> means Claimia refused to guess.</p>
-            <p class="smallCopy">Confidence reflects evidence strength and freshness. Market data and analysis, not investment advice.</p>
-          </div>
-        </section>
-
-        <footer class="signoff">
-          <div>
-            <p class="keep">Keep the receipt.</p>
-            <p class="signoffNote">The agent only buys proof it needs.</p>
-          </div>
-          <div class="agentMark">
-            <div class="agentSeal" aria-hidden="true">R</div>
-            <p class="signature">Claimia</p>
-            <p class="agentLabel">Agent mark · Evidence bought, not guessed</p>
-          </div>
-        </footer>
+    <header class="receipt-head">
+      <a class="brand" href="/" aria-label="Claimia home">
+        <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="46 10.5" stroke-linecap="round" transform="rotate(-40 12 12)"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+        Claimia
+      </a>
+      <div class="meta">
+        <p class="label">RCP 20261217 7437</p>
+        <p class="label">Issued 17 Dec 2026</p>
       </div>
-    </main>
-  </div>
+    </header>
+
+    <!-- 1. The claim -->
+    <section aria-labelledby="claim-h">
+      <p class="label" id="claim-h">The claim</p>
+      <blockquote class="big-claim" style="margin:18px 0 0">“Solana activity is collapsing, Bitcoin is already crashing, and a major event will shake the market this week.”</blockquote>
+      <p class="label claim-meta">Split into three claims. Evidence by Blockchain IQ through x402.</p>
+    </section>
+
+    <!-- 2. Shopping list -->
+    <section class="r-section" aria-labelledby="list-h">
+      <p class="label" id="list-h">Evidence bought</p>
+      <ul class="lines">
+        <li>
+          <div>
+            <p class="line-name">Solana network activity</p>
+            <p class="line-why">Weekly activity metrics, to test the Solana claim.</p>
+          </div>
+          <p class="line-price">$0.03</p>
+        </li>
+        <li>
+          <div>
+            <p class="line-name">Market brief</p>
+            <p class="line-why">Price movement, to test the Bitcoin claim.</p>
+          </div>
+          <p class="line-price">$0.01</p>
+        </li>
+        <li>
+          <div>
+            <p class="line-name">Event risk</p>
+            <p class="line-why">Scheduled events for the next seven days, to test the market event claim.</p>
+          </div>
+          <p class="line-price">$0.05</p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 3. Stamps -->
+    <section class="r-section" aria-labelledby="stamps-h">
+      <p class="label" id="stamps-h">Findings</p>
+
+      <article class="finding mixed">
+        <h2 class="sub">Solana activity is collapsing</h2>
+        <div class="verdict">
+          <span class="stamp" style="--tilt:-2.5deg;--d:.4s">Mixed</span>
+          <div class="conf">
+            <p class="label">Confidence 60 of 100</p>
+            <span class="meter slim" aria-hidden="true"><span class="fill" style="--w:60%"></span></span>
+          </div>
+        </div>
+        <p class="why">Over the last week, Solana transactions per week are down 19.9 percent, the transaction success rate is up 3.4 percent and block time is up 11.4 percent. The numbers lean the claimed way, but a move of this size is a drift, not the collapse the wording claims.</p>
+        <p class="label src">Evidence: Solana network activity</p>
+      </article>
+
+      <article class="finding contradicted">
+        <h2 class="sub">Bitcoin is already crashing</h2>
+        <div class="verdict">
+          <span class="stamp" style="--tilt:1.5deg;--d:.75s">Contradicted</span>
+          <div class="conf">
+            <p class="label">Confidence 84 of 100</p>
+            <span class="meter slim" aria-hidden="true"><span class="fill" style="--w:84%"></span></span>
+          </div>
+        </div>
+        <p class="why">The market brief shows Bitcoin up 8.4 percent over the last day and down 2.7 percent over seven days. That move goes against the claim.</p>
+        <p class="label src">Evidence: Market brief</p>
+      </article>
+
+      <article class="finding mixed">
+        <h2 class="sub">A major event will shake the market this week</h2>
+        <div class="verdict">
+          <span class="stamp" style="--tilt:-1.5deg;--d:1.1s">Mixed</span>
+          <div class="conf">
+            <p class="label">Confidence 64 of 100</p>
+            <span class="meter slim" aria-hidden="true"><span class="fill" style="--w:64%"></span></span>
+          </div>
+        </div>
+        <p class="why">The event risk evidence confirms a major scheduled event: the ECB rate decision on 17 Dec 2026, at the highest importance level. Whether it will shake the market is a prediction no calendar can prove, so the stamp stays mixed.</p>
+        <p class="label src">Evidence: Event risk</p>
+      </article>
+
+      <p class="label" style="margin-top:18px">Confidence reflects evidence strength and freshness.</p>
+    </section>
+
+    <!-- 4. Total and budget -->
+    <section class="r-section total" aria-labelledby="total-h">
+      <p class="label" id="total-h">Total spent</p>
+      <div class="total-figure">
+        <p class="total-amount">$0.09</p>
+        <p class="total-of">of $0.10 budget</p>
+      </div>
+      <div class="spend">
+        <span class="meter" role="img" aria-label="$0.09 of a $0.10 budget spent, $0.01 held back"><span class="fill" style="--w:90%"></span></span>
+        <div class="spend-foot">
+          <span class="label">Spent $0.09</span>
+          <span class="label">Held back $0.01</span>
+        </div>
+      </div>
+      <p class="label" style="margin-top:18px">Quick check budget. Three purchases, the maximum allowed.</p>
+    </section>
+
+    <!-- 5. Payment proof -->
+    <section class="r-section" aria-labelledby="proof-h">
+      <p class="label" id="proof-h">Payment proof</p>
+      <p class="label" style="margin-bottom:10px">Paid in USDC on Base, from 0x88CB…5002. Select a hash to open it on Basescan.</p>
+      <ul class="proof">
+        <li>
+          <p class="line-name">Solana network activity</p>
+          <p class="line-price">$0.03</p>
+          <p class="tx"><span class="label">Transaction</span><a href="https://basescan.org/tx/0x47e8db9b994cd16021bc3cbc4e7642c0d9cd03047b221014dc0f4ec9c23d0cf3" target="_blank" rel="noopener" title="0x47e8db9b994cd16021bc3cbc4e7642c0d9cd03047b221014dc0f4ec9c23d0cf3">0x47e8db9b…3d0cf3</a></p>
+        </li>
+        <li>
+          <p class="line-name">Market brief</p>
+          <p class="line-price">$0.01</p>
+          <p class="tx"><span class="label">Transaction</span><a href="https://basescan.org/tx/0x0d816f0c134dff66ecb0c0a8b4e0e9810b50e3862e2887b111315cc78d02b04e" target="_blank" rel="noopener" title="0x0d816f0c134dff66ecb0c0a8b4e0e9810b50e3862e2887b111315cc78d02b04e">0x0d816f0c…02b04e</a></p>
+        </li>
+        <li>
+          <p class="line-name">Event risk</p>
+          <p class="line-price">$0.05</p>
+          <p class="tx"><span class="label">Transaction</span><a href="https://basescan.org/tx/0x1b264894a7a147e84b2174a3e6d4c359ddae12928a98cbbacaf0eb6aaff7ca45" target="_blank" rel="noopener" title="0x1b264894a7a147e84b2174a3e6d4c359ddae12928a98cbbacaf0eb6aaff7ca45">0x1b264894…f7ca45</a></p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 6. Footer -->
+    <footer class="r-foot">
+      <p class="keep">Keep the receipt.</p>
+      <p class="label">Market data and analysis, not investment advice.</p>
+      <p class="links">
+        <a class="link" href="/">Back to Claimia</a>
+        <a class="link" href="https://github.com/thisishaidee/claimia" target="_blank" rel="noopener">GitHub</a>
+      </p>
+    </footer>
+
+  </main>
 </body>
 </html>
