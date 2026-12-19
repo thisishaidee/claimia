@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claimia results: what the evidence established</title>
+<meta name="description" content="The Claimia investigation report. Every verdict traces back to the evidence behind it.">
+<meta name="theme-color" content="#f4f8f4">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/results.css">
+</head>
+<body>
+<div class="shell">
+<aside class="rail">
+<a class="brand" href="/" aria-label="Claimia home">
+<img class="mark" src="/claimia-logo.svg" alt="">
+<span class="brand-name">Claimia</span>
+</a>
+<p class="rail-label">Investigation</p>
+<nav class="stages" aria-label="Investigation stages">
+<a class="stage done" href="/workspace.html"><span class="stage-num">01</span><span>Claim</span><span class="stage-state" aria-hidden="true">✓</span></a>
+<a class="stage done" href="/evidence.html"><span class="stage-num">02</span><span>Evidence</span><span class="stage-state" aria-hidden="true">✓</span></a>
+<a class="stage active" href="/results.html" aria-current="page"><span class="stage-num">03</span><span>Results</span><span class="stage-state" aria-hidden="true">●</span></a>
+<a class="stage" href="/live-receipt.html"><span class="stage-num">04</span><span>Receipt</span><span class="stage-state" aria-hidden="true">→</span></a>
+</nav>
+<div class="rail-foot">
+<p class="rail-trail" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></p>
+<p>Every claim leaves a trail.</p>
+<a href="https://github.com/thisishaidee/claimia" target="_blank" rel="noopener">GitHub repository</a>
+</div>
+</aside>
+
+<div class="main">
+<header class="topbar">
+<div class="top-actions">
+<span class="stage-pill"><span class="pulse-dot" aria-hidden="true"></span>Investigation report</span>
+<a class="back" href="/evidence.html">Back to evidence</a>
+</div>
+</header>
+
+<main class="content">
+<section class="headline-row">
+<div class="headline-copy">
+<p class="eyebrow">Every claim leaves a trail</p>
+<h1>What the evidence established.</h1>
+<p class="support" id="hero-support"></p>
+</div>
+<article class="verdict-card" aria-labelledby="overall-title">
+<div class="verdict-head">
+<p class="kicker">Overall verdict</p>
+<span class="big-stamp" id="overall-stamp"></span>
+</div>
+<h2 id="overall-title"></h2>
+<p class="overall-why" id="overall-why"></p>
+<p class="overall-note" id="overall-note"></p>
+</article>
+</section>
+
+<section class="stats" aria-label="Verdict summary">
+<div class="stats-live">
+<div class="stat"><span class="stat-label">Claim parts</span><strong>3</strong><span class="stat-sub">examined one by one</span></div>
+<div class="stat"><span class="stat-label">Mixed stamps</span><strong>2</strong><span class="stat-sub">partly leaning, not proven</span></div>
+<div class="stat"><span class="stat-label">Contradicted</span><strong>1</strong><span class="stat-sub">evidence goes the other way</span></div>
+<div class="stat"><span class="stat-label">Evidence paid</span><strong>$0.09</strong><span class="stat-sub">of a $0.10 budget</span></div>
+</div>
+<div class="stats-mock">
+<div class="stat"><span class="stat-label">Evidence paid</span><strong>$0.00</strong><span class="stat-sub">mock mode spends nothing</span></div>
+<div class="stat"><span class="stat-label">Parts examined</span><strong>0</strong><span class="stat-sub">planned is not examined</span></div>
+<div class="stat"><span class="stat-label">Confidence</span><strong>None</strong><span class="stat-sub">unavailable without evidence</span></div>
+<div class="stat"><span class="stat-label">Mode</span><strong>Mock</strong><span class="stat-sub">preview only</span></div>
+</div>
+</section>
+
+<article class="claim-strip">
+<div class="claim-strip-head">
+<p class="kicker">Original claim</p>
+<p class="sample-stamp" id="report-label"></p>
+</div>
+<blockquote id="original-claim"></blockquote>
+<div class="claim-meta" id="claim-meta"></div>
+</article>
+
+<section class="panel" aria-labelledby="findings-title">
+<div class="panel-head">
+<div>
+<p class="kicker">The findings</p>
+<h2 id="findings-title">Part by part</h2>
+</div>
+<p class="panel-note" id="findings-note"></p>
+</div>
+<div class="table-head findings-head" aria-hidden="true">
+<span>Part</span><span>Finding</span><span>Verdict</span>
+</div>
+<div id="findings-list"></div>
+</section>
+
+<section class="panel" aria-labelledby="evidence-title">
+<div class="panel-head">
+<div>
+<p class="kicker">The trail</p>
+<h2 id="evidence-title">Evidence examined</h2>
+</div>
+<p class="panel-note" id="evidence-note"></p>
+</div>
+<div id="evidence-list"></div>
+</section>
+
+<div class="two-col">
+<section class="panel summary-panel" aria-labelledby="summary-title">
+<div class="panel-head">
+<div>
+<p class="kicker">Summary</p>
+<h2 id="summary-title">Investigation summary</h2>
+</div>
+<p class="mock-stamp" id="summary-stamp"></p>
+</div>
+<div id="summary-body"></div>
+</section>
+
+<section class="panel limits-panel" aria-labelledby="limits-title">
+<div class="panel-head">
+<div>
+<p class="kicker">Honest limits</p>
+<h2 id="limits-title">Confidence and limits</h2>
+</div>
+</div>
+<ul class="limits" id="limits-list"></ul>
+</section>
+</div>
+
+<section class="cta-band" aria-labelledby="cta-title">
+<div>
+<p class="kicker light">Keep the receipt</p>
+<h2 id="cta-title">Nothing disappears.</h2>
+<p class="cta-copy" id="cta-copy"></p>
+</div>
+<div class="cta-actions">
+<a class="cta" href="/live-receipt.html"><span id="cta-label">View investigation receipt</span><span class="cta-arrow" aria-hidden="true">→</span></a>
+<div class="cta-links">
+<a href="/evidence.html">Back to evidence</a>
+<a href="/workspace.html">New investigation</a>
+</div>
+</div>
+</section>
+</main>
+
+<footer>
+<span>Claimia follows the evidence.</span>
+<nav>
+<a href="/">Landing</a>
+<a href="/workspace.html">Workspace</a>
+<a href="/evidence.html">Evidence</a>
+<a href="/live-receipt.html">Live receipt</a>
+<a href="https://github.com/thisishaidee/claimia" target="_blank" rel="noopener">GitHub</a>
+</nav>
+</footer>
+</div>
+</div>
+<script src="/results.js"></script>
+</body>
+</html>

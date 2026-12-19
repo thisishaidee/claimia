@@ -322,6 +322,7 @@ confirmButton.addEventListener("click", () => {
   confirmButton.disabled = true;
   confirmButton.querySelector("span").textContent = "Mock plan confirmed";
   confirmStatus.textContent = "Mock plan confirmed. No evidence bought. No verdict yet.";
+  try { sessionStorage.setItem("claimiaMockConfirmed", "1"); } catch {}
   confirmStatus.hidden = false;
   confirmLinks.hidden = false;
 
