@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claimia workspace: start an investigation</title>
+<meta name="description" content="Start a Claimia investigation. Enter a claim, choose a budget and preview the evidence trail in mock mode.">
+<meta name="theme-color" content="#063d29">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/workspace.css">
+</head>
+<body>
+<div class="wrap">
+<header class="nav">
+<a class="brand" href="/" aria-label="Claimia home"><img class="mark" src="/claimia-logo.svg" alt=""><span>Claimia</span></a>
+<div class="nav-actions"><span class="new-label"><span class="pulse-dot" aria-hidden="true"></span>New investigation</span><a class="back" href="/">Back to landing <span aria-hidden="true">↗</span></a></div>
+</header>
+<main>
+<div class="desk">
+<section class="intro" aria-labelledby="page-title">
+<p class="eyebrow"><span aria-hidden="true">●</span> Every claim leaves a trail</p>
+<h1 id="page-title">What would you like to <span class="accent">investigate?</span></h1>
+<p class="support">Start with a claim. Claimia will break it into testable parts and identify the evidence needed to examine it.</p>
+<div class="intro-stats" aria-label="Investigation limits">
+<div><strong>3</strong><span>purchases at most</span></div>
+<div><strong>$1.00</strong><span>hard budget cap</span></div>
+<div><strong>Mock</strong><span>preview mode</span></div>
+</div>
+</section>
+
+<form class="sheet" id="workspace-form" novalidate>
+<div class="sheet-top">
+<div>
+<p class="sheet-kicker">Investigation sheet</p>
+<p class="sheet-meta">File 01 · Approved evidence shelf</p>
+</div>
+<p class="mock-stamp">Mock preview</p>
+</div>
+
+<div class="paper">
+<div class="paper-head"><label for="claim">The statement</label><p id="claim-count" aria-live="polite">0 of 600</p></div>
+<textarea id="claim" name="claim" rows="5" maxlength="600" placeholder="Enter a claim you would like to investigate…" aria-describedby="claim-hint claim-error claim-count"></textarea>
+<div class="input-meta">
+<p id="claim-hint">Be specific. Clear statements make better investigations.</p>
+<p class="paper-mark" aria-hidden="true">Claimia follows it</p>
+</div>
+</div>
+<p class="error" id="claim-error" role="alert" hidden></p>
+
+<fieldset class="examples">
+<legend>Start from an example</legend>
+<p class="helper">Sample inputs only. They are not conclusions.</p>
+<div class="example-list">
+<button type="button" class="example" data-example="Solana activity is collapsing, Bitcoin is already crashing, and a major event will shake the market this week."><span class="example-num">01</span><span class="example-text">Solana activity is collapsing, Bitcoin is already crashing, and a major event will shake the market this week.</span><span class="example-arrow" aria-hidden="true">→</span></button>
+<button type="button" class="example" data-example="Ethereum activity is rising this week."><span class="example-num">02</span><span class="example-text">Ethereum activity is rising this week.</span><span class="example-arrow" aria-hidden="true">→</span></button>
+<button type="button" class="example" data-example="USDC control events increased this week."><span class="example-num">03</span><span class="example-text">USDC control events increased this week.</span><span class="example-arrow" aria-hidden="true">→</span></button>
+</div>
+</fieldset>
+
+<div class="control-strip">
+<fieldset class="control">
+<legend>Investigation budget</legend>
+<p class="helper">Set the maximum amount available for evidence purchases. A higher budget does not guarantee a stronger verdict.</p>
+<div class="segmented" role="radiogroup" aria-label="Investigation budget">
+<label><input type="radio" name="budget" value="10" checked><span>Quick<strong>$0.10</strong></span></label>
+<label><input type="radio" name="budget" value="50"><span>Deep<strong>$0.50</strong></span></label>
+<label><input type="radio" name="budget" value="100"><span>Research<strong>$1.00</strong><small>Hard cap</small></span></label>
+</div>
+</fieldset>
+
+<fieldset class="control">
+<legend>Investigation mode</legend>
+<div class="modes">
+<label class="mode selected"><input type="radio" name="mode" value="mock" checked><span><strong>Mock</strong><small>Simulated evidence plan. No real money moves.</small></span><span class="mode-tag">Active</span></label>
+<label class="mode disabled"><input type="radio" name="mode" value="live" disabled><span><strong>Live unavailable here</strong><small>This public site holds no wallet. Live paid runs happen from the repository with your own dedicated wallet. Never enter a private key.</small></span><span class="mode-tag">Locked</span></label>
+</div>
+</fieldset>
+</div>
+
+<div class="cta-wrap">
+<button class="cta" id="begin" type="submit" disabled><span>Begin investigation</span><span class="cta-arrow" aria-hidden="true">→</span></button>
+<p class="safety">Mock preview only. No evidence is bought and no verdict is created on this page.</p>
+</div>
+</form>
+
+<aside class="trail-note" aria-label="How the trail begins">
+<p class="eyebrow">Where the trail begins</p>
+<ol>
+<li><span>01</span><div><strong>Claim</strong><p>One statement worth examining.</p></div></li>
+<li><span>02</span><div><strong>Breakdown</strong><p>Smaller parts that can be tested.</p></div></li>
+<li><span>03</span><div><strong>Evidence plan</strong><p>Named sources and prices before payment.</p></div></li>
+<li><span>04</span><div><strong>Receipt</strong><p>Every purchase and refusal recorded.</p></div></li>
+</ol>
+<p class="note">The public workspace previews the plan. Paid evidence runs stay in the repository with a dedicated wallet.</p>
+</aside>
+</div>
+
+<section class="plan" id="plan" aria-labelledby="plan-title" hidden>
+<div class="plan-head">
+<div><p class="eyebrow">Mock investigation plan</p><h2 id="plan-title">The trail, before any payment.</h2></div>
+<p class="mock-stamp plan-stamp">Mock preview</p>
+</div>
+<p class="plan-claim" id="plan-claim"></p>
+<div id="plan-parts"></div>
+<div class="plan-total">
+<div><p class="label">Planned evidence total</p><p class="total" id="plan-total">$0.00</p></div>
+<p id="plan-budget"></p>
+</div>
+<p class="plan-safety">No evidence bought. No verdict fabricated. Prices come from the approved Blockchain IQ evidence shelf.</p>
+<div class="plan-links"><a class="ghost" href="/live-receipt.html">Open the live receipt</a><a class="ghost" href="https://github.com/thisishaidee/claimia" target="_blank" rel="noopener">Run paid evidence from GitHub</a></div>
+</section>
+</main>
+<footer><span>Claimia follows the evidence.</span><nav><a href="/">Landing</a><a href="/live-receipt.html">Live receipt</a><a href="https://github.com/thisishaidee/claimia" target="_blank" rel="noopener">GitHub</a></nav></footer>
+</div>
+<script src="/workspace.js"></script>
+</body>
+</html>
