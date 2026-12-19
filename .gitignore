@@ -9,3 +9,5 @@ receipt.html
 receipt.txt
 .DS_Store
 coverage/
+
+!public/receipt.html
