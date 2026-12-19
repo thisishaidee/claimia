@@ -1,242 +1,99 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Claimia: paste the claim, keep the receipt</title>
-  <meta name="description" content="Claimia checks one loud crypto claim by buying only the evidence it needs from Blockchain IQ through x402, then stamps each part and hands back a receipt.">
-  <meta name="theme-color" content="#2b211b">
-  <meta property="og:title" content="Claimia">
-  <meta property="og:description" content="Paste the claim. Watch the agent buy the evidence. Keep the receipt.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://claimia.vercel.app">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300..500&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/claimia.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claimia: Every claim leaves a trail</title>
+<meta name="description" content="Claimia follows a claim from statement to evidence, verdict and receipt.">
+<meta name="theme-color" content="#063d29">
+<meta property="og:title" content="Claimia">
+<meta property="og:description" content="Every claim leaves a trail. Claimia follows it.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://claimia.vercel.app">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="/hero-archive.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/landing.css">
 </head>
 <body>
-  <main class="sheet">
+<div class="wrap">
+<header class="nav">
+<a class="brand" href="/" aria-label="Claimia home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="19.07" cy="15.45" r="2.75" fill="#079669"/><circle cx="23.63" cy="12.74" r="2.67" fill="#079669"/><circle cx="28.71" cy="11.26" r="2.59" fill="#079669"/><circle cx="34.01" cy="11.10" r="2.50" fill="#079669"/><circle cx="39.18" cy="12.27" r="2.42" fill="#079669"/><circle cx="43.89" cy="14.69" r="2.34" fill="#079669"/><circle cx="47.85" cy="18.22" r="2.26" fill="#079669"/><circle cx="50.79" cy="22.63" r="2.18" fill="#063d29"/><circle cx="52.54" cy="27.63" r="2.09" fill="#063d29"/><circle cx="52.98" cy="32.92" r="2.01" fill="#063d29"/><circle cx="52.08" cy="38.14" r="1.93" fill="#063d29"/><circle cx="49.91" cy="42.97" r="1.85" fill="#063d29"/><circle cx="46.59" cy="47.11" r="1.77" fill="#063d29"/><circle cx="42.34" cy="50.28" r="1.68" fill="#063d29"/><circle cx="37.44" cy="52.28" r="1.60" fill="#063d29"/><circle cx="32.18" cy="53.00" r="1.52" fill="#063d29"/><circle cx="26.92" cy="52.38" r="1.44" fill="#063d29"/><circle cx="21.98" cy="50.46" r="1.36" fill="#063d29"/><circle cx="46.10" cy="32.00" r="2.65" fill="#079669"/></svg><span>Claimia</span></a>
+<nav aria-label="Primary"><a href="#trail">Trail</a><a href="#investigation">Investigation</a><a href="#controls">Controls</a><a href="/live-receipt.html">Live receipt</a><a class="cta" href="#investigation">Investigate a claim</a></nav>
+</header>
+<main>
+<section class="hero" style="border-top:0">
+<p class="eyebrow">Claimia follows it</p>
+<h1>Every claim leaves a <span class="accent">trail.</span></h1>
+<p class="support">From a statement to the evidence behind it. Every step accounted for.</p>
+<p class="explain">Claimia breaks claims into testable parts, examines the evidence and shows what the findings support, contradict or leave unresolved.</p>
+<div class="hero-actions"><a class="cta" href="#investigation">Investigate a claim</a><a class="ghost" href="/live-receipt.html">Open the live receipt</a></div>
+<p class="preview-note">Public preview only. This page holds no wallet and spends no money. Paid runs happen from the repository with your own dedicated wallet.</p>
+<figure class="trail-panel" aria-label="Live proof trail for the sample claim">
+<div class="panel-head"><span class="label">The statement</span><span class="label">Live proof</span></div>
+<blockquote class="statement">“Solana activity is collapsing, Bitcoin is already crashing, and a major event will shake the market this week.”</blockquote>
+<div class="branches">
+<article class="branch"><span class="num">1</span><div><h3>Solana activity is collapsing</h3><p>Evidence bought: Solana network activity. Confidence 60 of 100.</p><span class="stamp mixed">Mixed</span></div><p class="price">$0.03</p></article>
+<article class="branch"><span class="num">2</span><div><h3>Bitcoin is already crashing</h3><p>Evidence bought: Market brief. Confidence 84 of 100.</p><span class="stamp contradicted">Contradicted</span></div><p class="price">$0.01</p></article>
+<article class="branch"><span class="num">3</span><div><h3>A major event will shake the market this week</h3><p>Evidence bought: Event risk. Confidence 64 of 100.</p><span class="stamp mixed">Mixed</span></div><p class="price">$0.05</p></article>
+</div>
+<figcaption class="receipt-stub"><div><p class="label">Receipt total</p><p class="total">$0.09</p><div class="meter" aria-hidden="true"><span></span></div><p>Of a $0.10 budget. $0.01 held back.</p></div><a class="ghost" href="/live-receipt.html">See payment proof</a></figcaption>
+</figure>
+</section>
 
-    <header class="topbar">
-      <a class="brand" href="/" aria-label="Claimia home">
-        <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="46 10.5" stroke-linecap="round" transform="rotate(-40 12 12)"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
-        Claimia
-      </a>
-      <nav aria-label="Primary">
-        <a href="/live-receipt.html">Live receipt</a>
-        <a href="https://github.com/thisishaidee/claimia" target="_blank" rel="noopener">GitHub</a>
-      </nav>
-    </header>
+<section><div class="split"><div><p class="eyebrow">The problem</p><h2>A statement is <span class="accent">not proof.</span></h2></div><div><p class="lede">A claim can sound certain long before anyone checks what sits beneath it. Claimia slows that moment down and makes the path visible: what was said, what could be tested, what evidence was bought, what it cost and where the evidence stopped.</p><p class="lede">The answer matters. The journey behind the answer matters just as much.</p></div></div></section>
 
-    <!-- 1. First screen -->
-    <section aria-labelledby="top">
-      <h1 class="wordmark" id="top">Claimia</h1>
-      <p class="label hero-sub">A crypto claim checker with a receipt soul.</p>
+<section id="trail"><div class="split"><div><p class="eyebrow">How the trail works</p><h2>One connected <span class="accent">investigation.</span></h2><p class="lede">Claim · Breakdown · Evidence · Findings · Verdict · Receipt</p></div>
+<ol class="steps">
+<li><span class="num">01</span><div><h3>Submit a claim</h3><p>Start with a statement worth examining.</p></div></li>
+<li><span class="num">02</span><div><h3>Break it down</h3><p>Separate the statement into smaller, testable claims.</p></div></li>
+<li><span class="num">03</span><div><h3>Find the evidence</h3><p>Identify relevant evidence sources and show their prices before payment.</p></div></li>
+<li><span class="num">04</span><div><h3>Examine the findings</h3><p>Compare the evidence against each part of the claim.</p></div></li>
+<li><span class="num">05</span><div><h3>Record the outcome</h3><p>Present verdicts and generate a traceable receipt.</p></div></li>
+</ol></div></section>
 
-      <p class="tagline">
-        <span class="beat">Paste the claim.</span>
-        <span class="beat">Watch the agent buy the evidence.</span>
-        <span class="beat">Keep the receipt.</span>
-      </p>
+<section id="investigation"><div class="split"><div><p class="eyebrow">Product demonstration</p><h2>The live proof, <span class="accent">step by step.</span></h2><p class="lede">This is the real investigation already recorded on the live receipt. Three evidence purchases. Three stamps. Nine cents spent.</p><p class="lede"><a href="/live-receipt.html">Open the full live receipt</a></p></div>
+<ul class="rows">
+<li><span>Solana network activity</span><span>$0.03 · Mixed · Confidence 60 of 100</span></li>
+<li><span>Market brief</span><span>$0.01 · Contradicted · Confidence 84 of 100</span></li>
+<li><span>Event risk</span><span>$0.05 · Mixed · Confidence 64 of 100</span></li>
+<li><span>Total spent</span><span>$0.09 of a $0.10 budget · $0.01 held back</span></li>
+</ul></div></section>
 
-      <figure class="claim-box">
-        <p class="label">Paste a claim</p>
-        <blockquote class="claim-text" style="margin:0">“Solana activity is collapsing, Bitcoin is already crashing, and a major event will shake the market this week.”<span class="caret" aria-hidden="true"></span></blockquote>
-        <figcaption class="claim-foot">
-          <span class="label">Preview only. This page holds no wallet and spends no money.</span>
-          <a class="link" href="/live-receipt.html">See the receipt for this claim</a>
-        </figcaption>
-      </figure>
-    </section>
+<section id="controls" class="dark"><p class="eyebrow">Evidence with spending controls</p><h2>Investigation is not an excuse for <span class="accent">uncontrolled spending.</span></h2><p class="lede">Code controls the budget, approved evidence shelf, purchase limit, price checks and numeric verdicts. The model helps with language and explanation. If the model and the evidence disagree, the evidence wins.</p>
+<ul class="modes" style="color:var(--ink)"><li>Quick check<strong>$0.10</strong><span>For one focused claim.</span></li><li>Deep check<strong>$0.50</strong><span>For wider evidence needs.</span></li><li>Research check<strong>$1.00</strong><span>Hard cap for this version.</span></li></ul>
+<ul class="rows" style="margin-top:42px">
+<li><span>Approved sources only</span><span>Blockchain IQ x402 evidence, and nothing else.</span></li>
+<li><span>Purchase limit</span><span>Maximum three purchases for one claim.</span></li>
+<li><span>Checked before signing</span><span>Price, network, asset and recipient must all match.</span></li>
+<li><span>Refusals stay visible</span><span>Predictions, opinions and unsupported parts are refused before spending.</span></li>
+<li><span>No duplicates</span><span>The same evidence cannot be bought twice in one run.</span></li>
+<li><span>No blind retries</span><span>If settlement is unclear, Claimia stops and warns instead of paying again.</span></li>
+</ul></section>
 
-    <!-- 2. Shopping list -->
-    <section class="section first" aria-labelledby="list-h">
-      <div>
-        <h2 class="sec-title" id="list-h">The shopping list comes before the payment.</h2>
-        <p class="sec-note">Claimia splits the claim into smaller parts and names the evidence each part needs. Prices show first. These come from the live proof run, which bought three items for nine cents.</p>
-      </div>
-      <div>
-        <ul class="lines">
-          <li>
-            <div>
-              <p class="line-name">Solana network activity</p>
-              <p class="line-sub">Solana activity is collapsing</p>
-              <p class="line-why">Weekly activity metrics for the network claim.</p>
-            </div>
-            <p class="line-price">$0.03</p>
-          </li>
-          <li>
-            <div>
-              <p class="line-name">Market brief</p>
-              <p class="line-sub">Bitcoin is already crashing</p>
-              <p class="line-why">Price movement for the market claim.</p>
-            </div>
-            <p class="line-price">$0.01</p>
-          </li>
-          <li>
-            <div>
-              <p class="line-name">Event risk</p>
-              <p class="line-sub">A major event will shake the market this week</p>
-              <p class="line-why">Scheduled events for the next seven days.</p>
-            </div>
-            <p class="line-price">$0.05</p>
-          </li>
-        </ul>
-        <div class="spend">
-          <span class="meter" role="img" aria-label="$0.09 of a $0.10 budget spent"><span class="fill" style="--w:90%"></span></span>
-          <div class="spend-foot">
-            <span class="label">$0.09 of $0.10 budget</span>
-            <span class="label">$0.01 held back</span>
-          </div>
-        </div>
-        <p class="label" style="margin-top:20px">Price, network, asset and recipient are checked before Claimia signs anything.</p>
-      </div>
-    </section>
+<section><div class="split"><div><p class="eyebrow">Verdicts</p><h2>Four stamps. <span class="accent">No theatre.</span></h2><p class="lede">Confidence reflects evidence strength and freshness. Missing or stale evidence lowers confidence and stays visible.</p></div>
+<ul class="verdicts">
+<li><span class="stamp supported">Supported</span><p>The available evidence supports the claim.</p></li>
+<li><span class="stamp contradicted">Contradicted</span><p>The available evidence goes against it.</p></li>
+<li><span class="stamp mixed">Mixed</span><p>The evidence points in different directions.</p></li>
+<li><span class="stamp unproven">Not enough evidence</span><p>The available information is insufficient. Claimia declines to guess.</p></li>
+</ul></div></section>
 
-    <!-- 3. Stamps -->
-    <section class="section" aria-labelledby="stamp-h">
-      <div>
-        <h2 class="sec-title" id="stamp-h">Every part gets its own stamp.</h2>
-        <p class="sec-note">Confidence runs from 0 to 100 and reflects evidence strength and freshness.</p>
-      </div>
-      <ul class="stamp-rows">
-        <li class="supported"><span class="stamp" style="--tilt:-2deg">Supported</span><span class="quiet">The evidence matches the claim.</span></li>
-        <li class="contradicted"><span class="stamp" style="--tilt:1.5deg">Contradicted</span><span class="quiet">The evidence goes against the claim.</span></li>
-        <li class="mixed"><span class="stamp" style="--tilt:-1.5deg">Mixed</span><span class="quiet">Part of the claim holds and part does not.</span></li>
-        <li class="unproven"><span class="stamp" style="--tilt:2deg">Not enough evidence</span><span class="quiet">Claimia declined to guess.</span></li>
-      </ul>
-    </section>
+<section><div class="split"><div><p class="eyebrow">The receipt</p><h2>Nothing <span class="accent">disappears.</span></h2><p class="lede">The receipt is the final documented record of the trail.</p></div>
+<div class="receipt-card"><p class="label">Recorded on every receipt</p><ul class="rows" style="margin-top:18px">
+<li><span>Submitted</span><span>The original statement and each smaller claim.</span></li>
+<li><span>Examined</span><span>The evidence used for every finding.</span></li>
+<li><span>Purchased</span><span>Each evidence item and its price.</span></li>
+<li><span>Refused</span><span>What Claimia would not buy, with the reason.</span></li>
+<li><span>Spent</span><span>Total spent, budget and money held back.</span></li>
+<li><span>Concluded</span><span>Stamps, confidence and payment transaction details.</span></li>
+</ul></div></div></section>
 
-    <!-- 4. Budgets -->
-    <section class="section" aria-labelledby="budget-h">
-      <div>
-        <h2 class="sec-title" id="budget-h">Three budgets, one hard cap.</h2>
-        <p class="sec-note">No run buys more than three items. Research check never goes past $1.00.</p>
-      </div>
-      <ul class="modes">
-        <li>
-          <span>Quick check</span>
-          <span class="meter slim" aria-hidden="true"><span class="fill" style="--w:10%"></span></span>
-          <span class="amount">$0.10</span>
-        </li>
-        <li>
-          <span>Deep check</span>
-          <span class="meter slim" aria-hidden="true"><span class="fill" style="--w:50%"></span></span>
-          <span class="amount">$0.50</span>
-        </li>
-        <li>
-          <span>Research check</span>
-          <span class="meter slim" aria-hidden="true"><span class="fill" style="--w:100%"></span></span>
-          <span class="amount">$1.00</span>
-          <span class="label cap">Hard cap. Maximum three purchases on every mode.</span>
-        </li>
-      </ul>
-    </section>
-
-    <!-- 5. Rules and refusals -->
-    <section class="section" aria-labelledby="rules-h">
-      <div>
-        <h2 class="sec-title" id="rules-h">Rules that run before money moves.</h2>
-      </div>
-      <ul class="rows">
-        <li><span class="term">Approved evidence only</span><span class="desc">Blockchain IQ x402 endpoints, and nothing else.</span></li>
-        <li><span class="term">No duplicate buys</span><span class="desc">A second purchase of the same evidence is refused.</span></li>
-        <li><span class="term">No predictions or opinions</span><span class="desc">They are refused before anything is spent.</span></li>
-        <li><span class="term">Checked before signing</span><span class="desc">Price, network, asset and recipient must all match.</span></li>
-        <li><span class="term">No blind retries</span><span class="desc">If settlement is unclear, Claimia stops and warns instead of trying again.</span></li>
-      </ul>
-    </section>
-
-    <!-- 6. Coverage -->
-    <section class="section" aria-labelledby="cover-h">
-      <div>
-        <h2 class="sec-title" id="cover-h">What Claimia can test, and where it stops.</h2>
-      </div>
-      <div>
-        <ul class="rows">
-          <li><span class="term">Market movement</span><span class="desc">Bitcoin, Ethereum, Solana and XRP.</span></li>
-          <li><span class="term">Chain activity</span><span class="desc">Claims about supported chains.</span></li>
-          <li><span class="term">Scheduled events</span><span class="desc">Claims about scheduled events.</span></li>
-          <li><span class="term">Stablecoin control</span><span class="desc">Claims about stablecoin control activity.</span></li>
-          <li><span class="term">Coin research</span><span class="desc">Where Blockchain IQ has a brief.</span></li>
-        </ul>
-        <div class="group">
-          <p class="label">Buys only what the claim needs</p>
-          <p class="quiet">A claim about Ethereum alone buys only Ethereum proof.</p>
-        </div>
-        <div class="group">
-          <p class="label">Refuses to guess</p>
-          <p class="quiet">A claim about an upcoming token with no reliable Blockchain IQ brief is stamped Not enough evidence, and Claimia spends nothing on that part.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 7. Model and wallet -->
-    <section class="section" aria-labelledby="who-h">
-      <div>
-        <h2 class="sec-title" id="who-h">Code holds the numbers. Your own wallet holds the money.</h2>
-      </div>
-      <div>
-        <div class="group">
-          <p class="label">Model rule</p>
-          <ul class="rows">
-            <li><span class="term">Code</span><span class="desc">Controls money and numbers.</span></li>
-            <li><span class="term">Gemini 3.5 Flash Lite</span><span class="desc">Helps with language and explanation.</span></li>
-            <li><span class="term">Evidence</span><span class="desc">If the model and the evidence disagree, the evidence wins.</span></li>
-          </ul>
-        </div>
-        <div class="group">
-          <p class="label">Wallet rule</p>
-          <ul class="rows">
-            <li><span class="term">Public preview</span><span class="desc">Holds no wallet and spends no money.</span></li>
-            <li><span class="term">Paid runs</span><span class="desc">Run from the repository, with your own dedicated wallet.</span></li>
-            <li><span class="term">Judges</span><span class="desc">Use their own dedicated wallet for the paid call test.</span></li>
-            <li><span class="term">Secrets</span><span class="desc">Claimia never asks for a seed phrase or a private key.</span></li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- 8. Close -->
-    <section class="closing" aria-labelledby="keep-h">
-      <h2 class="keep" id="keep-h">Keep the receipt.</h2>
-
-      <ul class="mini" aria-label="Results for the demo claim">
-        <li class="mixed">
-          <div>
-            <p class="line-sub">Solana activity is collapsing</p>
-            <p class="label conf-text">Confidence 60 of 100</p>
-          </div>
-          <span class="stamp" style="--tilt:-1.5deg">Mixed</span>
-        </li>
-        <li class="contradicted">
-          <div>
-            <p class="line-sub">Bitcoin is already crashing</p>
-            <p class="label conf-text">Confidence 84 of 100</p>
-          </div>
-          <span class="stamp" style="--tilt:1.5deg">Contradicted</span>
-        </li>
-        <li class="mixed">
-          <div>
-            <p class="line-sub">A major event will shake the market this week</p>
-            <p class="label conf-text">Confidence 64 of 100</p>
-          </div>
-          <span class="stamp" style="--tilt:-1deg">Mixed</span>
-        </li>
-      </ul>
-
-      <p class="cta-row">
-        <a class="link" href="/live-receipt.html">Open the live receipt</a>
-        <a class="link" href="https://github.com/thisishaidee/claimia" target="_blank" rel="noopener">Read the repository</a>
-      </p>
-
-      <footer class="foot">
-        <p class="label">Evidence by Blockchain IQ through x402. Market data and analysis, not investment advice.</p>
-        <p class="label">Built for the Blockchain IQ Happy Holidays Build Contest, Vercel AI SDK slot.</p>
-      </footer>
-    </section>
-
-  </main>
+<section class="final"><p class="eyebrow">Start following one</p><h2>Every claim has a trail. <span class="accent">Start following one.</span></h2><p class="lede">Bring a statement. See where the evidence leads.</p><a class="cta" href="#investigation">Investigate a claim</a><p class="preview-note">Public preview only. Paid runs happen from the repository with your own dedicated wallet.</p></section>
+</main>
+<footer><div><a class="brand footer-brand" href="/" aria-label="Claimia home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="19.07" cy="15.45" r="2.75" fill="#079669"/><circle cx="23.63" cy="12.74" r="2.67" fill="#079669"/><circle cx="28.71" cy="11.26" r="2.59" fill="#079669"/><circle cx="34.01" cy="11.10" r="2.50" fill="#079669"/><circle cx="39.18" cy="12.27" r="2.42" fill="#079669"/><circle cx="43.89" cy="14.69" r="2.34" fill="#079669"/><circle cx="47.85" cy="18.22" r="2.26" fill="#079669"/><circle cx="50.79" cy="22.63" r="2.18" fill="#063d29"/><circle cx="52.54" cy="27.63" r="2.09" fill="#063d29"/><circle cx="52.98" cy="32.92" r="2.01" fill="#063d29"/><circle cx="52.08" cy="38.14" r="1.93" fill="#063d29"/><circle cx="49.91" cy="42.97" r="1.85" fill="#063d29"/><circle cx="46.59" cy="47.11" r="1.77" fill="#063d29"/><circle cx="42.34" cy="50.28" r="1.68" fill="#063d29"/><circle cx="37.44" cy="52.28" r="1.60" fill="#063d29"/><circle cx="32.18" cy="53.00" r="1.52" fill="#063d29"/><circle cx="26.92" cy="52.38" r="1.44" fill="#063d29"/><circle cx="21.98" cy="50.46" r="1.36" fill="#063d29"/><circle cx="46.10" cy="32.00" r="2.65" fill="#079669"/></svg><span>Claimia</span></a><p>Every claim leaves a trail.<br>Evidence by Blockchain IQ through x402. Market data and analysis, not investment advice.</p></div><nav><a href="/live-receipt.html">Live receipt</a><a href="https://github.com/thisishaidee/claimia" target="_blank" rel="noopener">GitHub</a></nav></footer>
+</div>
 </body>
 </html>
