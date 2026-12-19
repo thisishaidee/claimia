@@ -179,5 +179,13 @@ form.addEventListener("submit", (event) => {
     claimInput.focus();
     return;
   }
-  renderPlan();
+  sessionStorage.setItem(
+    "claimiaInvestigation",
+    JSON.stringify({
+      claim: claimInput.value.trim(),
+      budgetCents: selectedBudget(),
+      mode: "mock",
+    }),
+  );
+  window.location.href = "/evidence.html";
 });

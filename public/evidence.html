@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claimia evidence: review before payment</title>
+<meta name="description" content="Review the Claimia evidence plan, prices, refusals and budget before confirming a mock plan. No real money moves on this page.">
+<meta name="theme-color" content="#063d29">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/evidence.css">
+</head>
+<body>
+<div class="wrap">
+<header class="nav">
+<a class="brand" href="/" aria-label="Claimia home">
+<svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Claimia clean arc logo"><circle cx="19.07" cy="15.45" r="2.75" fill="#079669"/><circle cx="23.63" cy="12.74" r="2.67" fill="#079669"/><circle cx="28.71" cy="11.26" r="2.59" fill="#079669"/><circle cx="34.01" cy="11.10" r="2.50" fill="#079669"/><circle cx="39.18" cy="12.27" r="2.42" fill="#079669"/><circle cx="43.89" cy="14.69" r="2.34" fill="#079669"/><circle cx="47.85" cy="18.22" r="2.26" fill="#079669"/><circle cx="50.79" cy="22.63" r="2.18" fill="#063d29"/><circle cx="52.54" cy="27.63" r="2.09" fill="#063d29"/><circle cx="52.98" cy="32.92" r="2.01" fill="#063d29"/><circle cx="52.08" cy="38.14" r="1.93" fill="#063d29"/><circle cx="49.91" cy="42.97" r="1.85" fill="#063d29"/><circle cx="46.59" cy="47.11" r="1.77" fill="#063d29"/><circle cx="42.34" cy="50.28" r="1.68" fill="#063d29"/><circle cx="37.44" cy="52.28" r="1.60" fill="#063d29"/><circle cx="32.18" cy="53.00" r="1.52" fill="#063d29"/><circle cx="26.92" cy="52.38" r="1.44" fill="#063d29"/><circle cx="21.98" cy="50.46" r="1.36" fill="#063d29"/><circle cx="46.10" cy="32.00" r="2.65" fill="#079669"/></svg>
+<span>Claimia</span></a>
+<div class="nav-actions">
+<span class="file-label">File 01</span>
+<span class="stage-pill"><span class="pulse-dot" aria-hidden="true"></span>Evidence shopping</span>
+<a class="back" href="/workspace.html">Back to workspace</a>
+</div>
+</header>
+
+<main>
+<section class="hero" aria-labelledby="page-title">
+<div class="hero-copy">
+<p class="eyebrow"><span aria-hidden="true">●</span> Every claim leaves a trail</p>
+<h1 id="page-title">Evidence, <span class="accent">before any payment.</span></h1>
+<p class="support">Claimia has priced the evidence this claim needs. Review every item and every refusal before you confirm the mock plan.</p>
+</div>
+<article class="claim-doc" aria-labelledby="claim-doc-title">
+<div class="claim-doc-head">
+<p id="claim-doc-title">Original claim</p>
+<p class="sample-stamp" id="investigation-label">Sample investigation</p>
+</div>
+<blockquote id="original-claim"></blockquote>
+<div class="claim-meta">
+<span>Selected budget <strong id="claim-budget">$0.10</strong></span>
+<span>Mock mode</span>
+</div>
+</article>
+</section>
+
+<div class="desk">
+<div class="main-column">
+<section class="card" aria-labelledby="breakdown-title">
+<div class="card-head">
+<div>
+<p class="kicker">Step one</p>
+<h2 id="breakdown-title">Claim breakdown</h2>
+</div>
+<p class="card-note">Each part names the evidence it needs, or why Claimia will not buy any.</p>
+</div>
+<div id="breakdown-list"></div>
+</section>
+
+<section class="card" aria-labelledby="shopping-title">
+<div class="card-head">
+<div>
+<p class="kicker">Step two</p>
+<h2 id="shopping-title">Evidence shopping list</h2>
+</div>
+<p class="card-note">Prices come from the approved shelf and are checked before any payment.</p>
+</div>
+<div class="shop-head" aria-hidden="true"><span>Evidence</span><span>Price</span><span>Status</span></div>
+<div id="shopping-list"></div>
+</section>
+</div>
+
+<aside class="sidebar">
+<section class="sheet budget-card" aria-labelledby="budget-title">
+<div class="sheet-head">
+<div>
+<p class="sheet-kicker">File 01</p>
+<h2 id="budget-title">Budget summary</h2>
+</div>
+<p class="mock-stamp">Mock preview</p>
+</div>
+<dl class="budget-rows">
+<div><dt>Selected budget</dt><dd id="budget-selected">$0.10</dd></div>
+<div><dt>Estimated planned</dt><dd id="budget-planned">$0.00</dd></div>
+<div><dt>Remaining</dt><dd id="budget-remaining">$0.10</dd></div>
+<div><dt>Purchases</dt><dd id="budget-purchases">0 of 3</dd></div>
+</dl>
+<div class="budget-bar" role="img" aria-label="Planned share of the selected budget" id="budget-bar-wrap">
+<span id="budget-bar"></span>
+</div>
+<p class="sheet-note">Estimated only. Nothing paid yet.</p>
+</section>
+
+<section class="card side-card" aria-labelledby="policy-title">
+<p class="kicker">Guardrails</p>
+<h2 id="policy-title">Policy checks</h2>
+<ul class="checks">
+<li><span class="check" aria-hidden="true">✓</span>Approved evidence shelf only</li>
+<li><span class="check" aria-hidden="true">✓</span>Catalog price checked</li>
+<li><span class="check" aria-hidden="true">✓</span>Duplicate evidence shared</li>
+<li><span class="check" aria-hidden="true">✓</span>Budget limit applied</li>
+<li><span class="check" aria-hidden="true">✓</span>Purchase limit applied</li>
+</ul>
+</section>
+
+<section class="card side-card" aria-labelledby="progress-title">
+<p class="kicker">The trail</p>
+<h2 id="progress-title">Progress</h2>
+<ol class="timeline">
+<li class="done">
+<span class="tl-dot" aria-hidden="true">✓</span>
+<div><p class="tl-name">Preparing investigation</p><p class="tl-note">Claim received and split into parts.</p></div>
+<span class="tl-status">Complete</span>
+</li>
+<li class="done">
+<span class="tl-dot" aria-hidden="true">✓</span>
+<div><p class="tl-name">Checking evidence prices</p><p class="tl-note">Prices read from the approved shelf.</p></div>
+<span class="tl-status">Complete</span>
+</li>
+<li class="current" id="tl-awaiting">
+<span class="tl-dot" aria-hidden="true">●</span>
+<div><p class="tl-name">Awaiting confirmation</p><p class="tl-note" id="tl-awaiting-note">Review the plan on this page.</p></div>
+<span class="tl-status" id="tl-awaiting-status">Current</span>
+</li>
+<li class="waiting" id="tl-purchasing">
+<span class="tl-dot" aria-hidden="true">○</span>
+<div><p class="tl-name">Purchasing evidence</p><p class="tl-note" id="tl-purchasing-note">Nothing is bought in mock mode.</p></div>
+<span class="tl-status">Not started</span>
+</li>
+<li class="locked" id="tl-ready">
+<span class="tl-dot" aria-hidden="true">○</span>
+<div><p class="tl-name">Ready for findings</p><p class="tl-note">Findings wait for real evidence.</p></div>
+<span class="tl-status">Locked</span>
+</li>
+</ol>
+</section>
+
+<section class="sheet confirm-card" aria-labelledby="confirm-title">
+<div class="sheet-head">
+<div>
+<p class="sheet-kicker">Step three</p>
+<h2 id="confirm-title">Confirm the mock plan</h2>
+</div>
+</div>
+<div id="confirm-list"></div>
+<dl class="confirm-totals">
+<div><dt>Estimated total</dt><dd id="confirm-total">$0.00</dd></div>
+<div><dt>Remaining budget</dt><dd id="confirm-remaining">$0.10</dd></div>
+</dl>
+<p class="mock-line">Mock mode. No real money moves.</p>
+<label class="confirm-check" for="confirm-checkbox">
+<input type="checkbox" id="confirm-checkbox">
+<span>I confirm this mock evidence plan.</span>
+</label>
+<button class="cta" id="confirm-button" type="button" disabled>
+<span>Confirm mock plan</span><span class="cta-arrow" aria-hidden="true">→</span>
+</button>
+<p class="confirm-status" id="confirm-status" role="status" aria-live="polite" hidden></p>
+<div class="confirm-links" id="confirm-links" hidden>
+<a class="ghost" href="/live-receipt.html">Open live receipt</a>
+<a class="ghost" href="https://github.com/thisishaidee/claimia" target="_blank" rel="noopener">View repository</a>
+</div>
+<p class="live-note">Live paid runs happen from the repository with a dedicated wallet. The public site holds no wallet. Never enter a private key.</p>
+</section>
+</aside>
+</div>
+</main>
+
+<footer>
+<span>Claimia follows the evidence.</span>
+<nav>
+<a href="/">Landing</a>
+<a href="/workspace.html">Workspace</a>
+<a href="/live-receipt.html">Live receipt</a>
+<a href="https://github.com/thisishaidee/claimia" target="_blank" rel="noopener">GitHub</a>
+</nav>
+</footer>
+</div>
+<script src="/evidence.js"></script>
+</body>
+</html>
