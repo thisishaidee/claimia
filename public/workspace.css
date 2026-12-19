@@ -123,7 +123,7 @@ h1{font:300 clamp(3.2rem,5.6vw,5.15rem)/1.02 var(--font);letter-spacing:-.05em;m
 #claim-count{color:var(--muted);font-size:.9rem}
 textarea{
   display:block;width:100%;min-height:158px;resize:vertical;margin-top:6px;padding:14px 2px 6px;border:0;background:transparent;
-  background-image:repeating-linear-gradient(180deg,transparent 0 41px,rgba(6,61,41,.09) 41px 42px);
+  background:transparent;
   color:var(--ink);font:300 clamp(1.34rem,2.4vw,1.74rem)/42px var(--font);letter-spacing:-.028em;
 }
 textarea::placeholder{color:#8aa598}
@@ -244,7 +244,7 @@ footer a{text-underline-offset:4px}
   .sheet{border-radius:22px;padding:24px 18px 20px}
   .sheet:before{inset:9px;border-radius:16px}
   .paper{padding:17px 17px 14px;transform:none}
-  textarea{min-height:150px;font-size:1.3rem;line-height:38px;background-image:repeating-linear-gradient(180deg,transparent 0 37px,rgba(6,61,41,.09) 37px 38px)}
+  textarea{min-height:150px;font-size:1.3rem;line-height:38px;background:transparent}
   .paper-mark{display:none}
   .example{grid-template-columns:40px 1fr 32px;gap:11px;padding:15px 2px}
   .control-strip{grid-template-columns:1fr}
