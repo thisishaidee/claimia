@@ -48,6 +48,10 @@ export interface EvidenceItem {
 export interface Refusal {
   text: string;
   reason: string;
+  /** Sub claim ids this refusal belongs to, when known. */
+  claimIds?: string[];
+  /** Evidence that was held back, when a candidate existed. */
+  evidenceTitle?: string;
 }
 
 export interface ShoppingList {

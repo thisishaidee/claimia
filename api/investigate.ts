@@ -42,7 +42,7 @@ export function parseInvestigationRequest(value: unknown): InvestigationRequest 
       );
     }
   }
-  if (body.mode !== undefined && body.mode !== "mock") {
+  if (body.mode !== "mock") {
     throw new Error(
       "Live investigations are locked on the public site. Run live mode from the repository with your own dedicated wallet.",
     );
@@ -54,7 +54,7 @@ export function parseInvestigationRequest(value: unknown): InvestigationRequest 
   if (claim.length < 12 || claim.length > 600) {
     throw new Error("Claims need between 12 and 600 characters.");
   }
-  const budgetCents = body.budgetCents ?? DEFAULT_POLICY.budgetCents;
+  const budgetCents = body.budgetCents;
   if (
     !Number.isInteger(budgetCents) ||
     (budgetCents as number) < 1 ||

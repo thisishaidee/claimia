@@ -12,14 +12,6 @@ const storageKey = "claimiaWorkspaceClaim";
 const minLength = 12;
 const maxLength = 600;
 
-const shelf = {
-  market: { title: "Market brief", priceCents: 1, why: "Price movement for the market claim." },
-  network: { title: "Network activity", priceCents: 3, why: "Chain activity for the network claim." },
-  event: { title: "Event risk", priceCents: 5, why: "Scheduled events for the event claim." },
-  stablecoins: { title: "Stablecoin snapshot", priceCents: 2, why: "Stablecoin state for the claim." },
-  stablecoinEvents: { title: "Stablecoin control events", priceCents: 2, why: "Control activity for the stablecoin claim." },
-  research: { title: "Coin research brief", priceCents: 5, why: "Research brief for the coin claim." },
-};
 
 function money(cents) {
   return `$${(cents / 100).toFixed(2)}`;
@@ -47,105 +39,94 @@ function validate(showError = false) {
   return valid;
 }
 
-function splitClaim(text) {
-  return text
-    .replace(/\s+/g, " ")
-    .split(/,|\band\b/i)
-    .map((part) => part.trim().replace(/[.?!]+$/, ""))
-    .filter(Boolean)
-    .slice(0, 6);
+let planRequest = 0;
+
+function isRecord(value) {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
-function routePart(part) {
-  const text = part.toLowerCase();
-  if (/\b(will|going to|tomorrow|next week|soon|predict|forecast|moon|scam|best|worst|should)\b/.test(text) && !/\b(event|rate decision|calendar|scheduled)\b/.test(text)) {
-    return { refusal: "Refused in this preview. Predictions and opinions cannot be settled by the evidence shelf." };
-  }
-  if (/\b(usdc|usdt|stablecoin|reserve|control|freeze|mint|burn)\b/.test(text)) {
-    return { evidence: /\b(control|freeze|mint|burn|event|events)\b/.test(text) ? shelf.stablecoinEvents : shelf.stablecoins };
-  }
-  if (/\b(event|rate decision|cpi|jobs report|calendar|scheduled|shake the market)\b/.test(text)) {
-    return { evidence: shelf.event };
-  }
-  if (/\b(activity|network|transactions|fees|blocks|addresses|senders|throughput|collapsing|rising)\b/.test(text) && /\b(solana|ethereum|bitcoin|arbitrum|polygon|avalanche|bnb|ton|near|stellar|sui|aptos|tron|cronos|fantom|injective|mantle|optimism|provenance|tezos)\b/.test(text)) {
-    return { evidence: shelf.network };
-  }
-  if (/\b(bitcoin|btc|ethereum|eth|solana|sol|xrp|price|crashing|crash|pumping|dumped|fell|rising|falling|market)\b/.test(text)) {
-    return { evidence: shelf.market };
-  }
-  if (/\b(research|brief|token|coin|protocol)\b/.test(text)) {
-    return { evidence: shelf.research };
-  }
-  return { refusal: "Refused in this preview. No approved evidence source clearly matches this part, so Claimia would not guess." };
+function validPlan(value, claim, budget) {
+  return isRecord(value) && value.mode === "mock" && value.claim === claim &&
+    value.budgetCents === budget && Array.isArray(value.claims) &&
+    Array.isArray(value.breakdown) && value.breakdown.length === value.claims.length &&
+    isRecord(value.shoppingList) && Array.isArray(value.shoppingList.items) &&
+    Array.isArray(value.shoppingList.refusals) &&
+    value.shoppingList.budgetCents === budget &&
+    Number.isInteger(value.shoppingList.totalCents) &&
+    value.shoppingList.items.reduce((sum, item) => sum + (item.priceCents || 0), 0) === value.shoppingList.totalCents;
 }
 
-function renderPlan() {
+/*
+  The plan comes from POST /api/plan, which runs the engine analyseClaim
+  and planEvidence functions on the server. This page does not split or
+  route claims itself, so the preview cannot disagree with the backend
+  shopping list, refusals or total.
+*/
+async function renderPlan() {
   const claim = claimInput.value.trim();
-  const parts = splitClaim(claim);
   const budget = selectedBudget();
-  const planned = [];
-  const seen = new Set();
-  let total = 0;
-  let purchases = 0;
-
+  const request = ++planRequest;
   planClaim.textContent = `“${claim}”`;
   planParts.replaceChildren();
-
-  parts.forEach((part, index) => {
-    const routed = routePart(part);
-    const row = document.createElement("article");
-    row.className = "part";
-    const num = document.createElement("span");
-    num.className = "part-num";
-    num.textContent = String(index + 1);
-    const body = document.createElement("div");
-    const heading = document.createElement("h3");
-    heading.textContent = part;
-    body.append(heading);
-    const price = document.createElement("p");
-    price.className = "price";
-
-    if (routed.refusal) {
-      const note = document.createElement("p");
-      note.className = "refused";
-      note.textContent = routed.refusal;
-      body.append(note);
-      price.textContent = "$0.00";
-    } else {
-      const item = routed.evidence;
-      const duplicate = seen.has(item.title);
-      const overBudget = total + (duplicate ? 0 : item.priceCents) > budget;
-      const overLimit = !duplicate && purchases >= 3;
-      const evidence = document.createElement("p");
-      evidence.className = "evidence";
-      evidence.textContent = `Evidence planned: ${item.title}`;
-      const why = document.createElement("p");
-      why.textContent = duplicate
-        ? "Shared evidence. Claimia would buy it once for this run."
-        : overLimit
-          ? "Held back. One claim may buy at most three pieces of evidence."
-          : overBudget
-            ? "Held back. This item would pass the selected budget."
-            : item.why;
-      body.append(evidence, why);
-      if (!duplicate && !overBudget && !overLimit) {
-        seen.add(item.title);
-        planned.push(item);
-        total += item.priceCents;
-        purchases += 1;
-        price.textContent = money(item.priceCents);
-      } else {
-        price.textContent = "$0.00";
-      }
-    }
-    row.append(num, body, price);
-    planParts.append(row);
-  });
-
-  planTotal.textContent = money(total);
-  planBudget.textContent = `${money(total)} planned of a ${money(budget)} budget. ${purchases} of 3 purchases planned. ${money(Math.max(budget - total, 0))} held back.`;
+  const loading = document.createElement("p");
+  loading.textContent = "Building the evidence plan with the Claimia engine.";
+  planParts.append(loading);
+  planTotal.textContent = money(0);
+  planBudget.textContent = "Mock preview. Nothing is bought while the plan loads.";
   plan.hidden = false;
   plan.scrollIntoView({ behavior: "smooth", block: "start" });
+  try {
+    const response = await fetch("/api/plan", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ claim, budgetCents: budget, mode: "mock" }),
+    });
+    const value = await response.json().catch(() => null);
+    if (request !== planRequest) return;
+    if (!response.ok || !validPlan(value, claim, budget)) {
+      throw new Error(value && typeof value.error === "string" ? value.error : "The evidence plan could not be verified.");
+    }
+    planParts.replaceChildren();
+    value.breakdown.forEach((entry, index) => {
+      const row = document.createElement("article");
+      row.className = "part";
+      const num = document.createElement("span");
+      num.className = "part-num";
+      num.textContent = String(index + 1);
+      const body = document.createElement("div");
+      const heading = document.createElement("h3");
+      heading.textContent = entry.text;
+      body.append(heading);
+      if (entry.evidenceTitle) {
+        const evidence = document.createElement("p");
+        evidence.className = "evidence";
+        evidence.textContent = `Evidence planned: ${entry.evidenceTitle}`;
+        body.append(evidence);
+      }
+      const note = document.createElement("p");
+      note.className = entry.status === "Refused" || entry.status === "Held back" ? "refused" : "";
+      note.textContent = entry.note;
+      body.append(note);
+      const price = document.createElement("p");
+      price.className = "price";
+      price.textContent = money(entry.priceCents);
+      row.append(num, body, price);
+      planParts.append(row);
+    });
+    const total = value.shoppingList.totalCents;
+    const purchases = value.shoppingList.items.length;
+    planTotal.textContent = money(total);
+    planBudget.textContent = `${money(total)} planned of a ${money(budget)} budget. ${purchases} of 3 purchases planned. ${money(Math.max(budget - total, 0))} held back.`;
+  } catch (planError) {
+    if (request !== planRequest) return;
+    planParts.replaceChildren();
+    const note = document.createElement("p");
+    note.className = "refused";
+    note.textContent = `${planError instanceof Error ? planError.message : "The evidence plan failed."} No preview is shown rather than guessing.`;
+    planParts.append(note);
+    planTotal.textContent = money(0);
+    planBudget.textContent = "Mock preview unavailable. Nothing was bought.";
+  }
 }
 
 claimInput.value = sessionStorage.getItem(storageKey) || "";

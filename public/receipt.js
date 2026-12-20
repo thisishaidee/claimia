@@ -148,6 +148,31 @@ function validateEnvelope(value, options) {
   return { receiptId: value.receiptId, receipt, source: isText(value.source) ? value.source : "" };
 }
 
+
+function expectedReceiptId(receipt) {
+  const issued = new Date(receipt.createdAt);
+  const stamp = Number.isNaN(issued.getTime())
+    ? "UNDATED"
+    : `${issued.getUTCFullYear()}${String(issued.getUTCMonth() + 1).padStart(2, "0")}${String(issued.getUTCDate()).padStart(2, "0")}`;
+  let hash = 0;
+  for (const character of `${receipt.createdAt}:${receipt.originalClaim}`) {
+    hash = (hash * 31 + character.charCodeAt(0)) >>> 0;
+  }
+  return `RCP ${stamp} ${hash.toString(16).toUpperCase().padStart(8, "0").slice(-4)}`;
+}
+
+function receiptMatchesInvestigation(envelope, investigation) {
+  return Boolean(envelope && investigation) &&
+    envelope.receipt.mode === "mock" &&
+    envelope.receipt.originalClaim === investigation.claim &&
+    envelope.receipt.budgetCents === investigation.budgetCents &&
+    envelope.receiptId === expectedReceiptId(envelope.receipt);
+}
+
+function clearStoredReceipt() {
+  try { sessionStorage.removeItem(RECEIPT_STORAGE_KEY); } catch { /* Storage unavailable. */ }
+}
+
 function readStoredReceipt() {
   try {
     const raw = sessionStorage.getItem(RECEIPT_STORAGE_KEY);
@@ -177,8 +202,8 @@ function readInvestigation() {
     if (!isRecord(parsed) || typeof parsed.claim !== "string") return null;
     const claim = parsed.claim.trim();
     if (claim.length < 12 || claim.length > 600) return null;
-    const budgetCents = [10, 50, 100].includes(parsed.budgetCents) ? parsed.budgetCents : 10;
-    return { claim, budgetCents, mode: "mock" };
+    if (!Number.isInteger(parsed.budgetCents) || parsed.budgetCents < 1 || parsed.budgetCents > 100) return null;
+    return { claim, budgetCents: parsed.budgetCents, mode: "mock" };
   } catch {
     return null;
   }
@@ -195,7 +220,7 @@ async function requestMockReceipt(investigation) {
     throw new Error(value && isText(value.error) ? value.error : "The mock investigation could not be run.");
   }
   const envelope = validateEnvelope(value, { allowLive: false });
-  if (!envelope || envelope.receipt.mode !== "mock") {
+  if (!envelope || !receiptMatchesInvestigation(envelope, investigation)) {
     throw new Error("The investigation returned a receipt this page cannot verify.");
   }
   return { ...envelope, source: "mock-investigation" };
@@ -536,12 +561,13 @@ async function initialiseReceipt() {
       renderReceipt(await loadHistoricalReceipt());
       return;
     }
+    const investigation = readInvestigation();
     const stored = readStoredReceipt();
-    if (stored) {
+    if (stored && receiptMatchesInvestigation(stored, investigation)) {
       renderReceipt(stored);
       return;
     }
-    const investigation = readInvestigation();
+    if (stored) clearStoredReceipt();
     if (!investigation) {
       renderEmpty();
       return;

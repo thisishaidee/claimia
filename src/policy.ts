@@ -161,7 +161,7 @@ export function planEvidence(
       case "network activity": {
         const chain = claim.subject ? CHAINS[claim.subject] : undefined;
         if (!chain) {
-          refusals.push({ text: claim.text, reason: claim.testability });
+          refusals.push({ text: claim.text, reason: claim.testability, claimIds: [claim.id] });
           break;
         }
         add(
@@ -202,7 +202,7 @@ export function planEvidence(
       case "coin research": {
         const coin = claim.subject ? RESEARCH_SLUGS[claim.subject] : undefined;
         if (!coin) {
-          refusals.push({ text: claim.text, reason: claim.testability });
+          refusals.push({ text: claim.text, reason: claim.testability, claimIds: [claim.id] });
           break;
         }
         add(
@@ -216,7 +216,7 @@ export function planEvidence(
         break;
       }
       default:
-        refusals.push({ text: claim.text, reason: claim.testability });
+        refusals.push({ text: claim.text, reason: claim.testability, claimIds: [claim.id] });
     }
   }
 
@@ -229,6 +229,8 @@ export function planEvidence(
       refusals.push({
         text: candidate.title,
         reason: `Not bought. One claim may buy at most ${policy.maxPurchases} pieces of evidence.`,
+        claimIds: [...candidate.servesClaims],
+        evidenceTitle: candidate.title,
       });
       continue;
     }
@@ -236,6 +238,8 @@ export function planEvidence(
       refusals.push({
         text: candidate.title,
         reason: `Not bought. It costs ${candidate.priceCents} cents and would break the ${policy.budgetCents} cent budget.`,
+        claimIds: [...candidate.servesClaims],
+        evidenceTitle: candidate.title,
       });
       continue;
     }
