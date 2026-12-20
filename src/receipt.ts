@@ -167,6 +167,29 @@ const STAMP_CLASS: Record<Stamp, string> = {
   "not enough evidence": "stamp unknown",
 };
 
+/**
+ * Stable presentation ID for a generated receipt. The Receipt object
+ * itself has no ID field, so every surface derives the same label from
+ * the investigation date and original claim instead of inventing one.
+ */
+export function receiptId(receipt: Pick<Receipt, "createdAt" | "originalClaim">): string {
+  const issued = new Date(receipt.createdAt);
+  const issueStamp = Number.isNaN(issued.getTime())
+    ? "UNDATED"
+    : `${issued.getUTCFullYear()}${String(issued.getUTCMonth() + 1).padStart(2, "0")}${String(
+        issued.getUTCDate(),
+      ).padStart(2, "0")}`;
+  let receiptHash = 0;
+  for (const character of `${receipt.createdAt}:${receipt.originalClaim}`) {
+    receiptHash = (receiptHash * 31 + character.charCodeAt(0)) >>> 0;
+  }
+  return `RCP ${issueStamp} ${receiptHash
+    .toString(16)
+    .toUpperCase()
+    .padStart(8, "0")
+    .slice(-4)}`;
+}
+
 function percent(part: number, whole: number): number {
   if (whole <= 0) return 0;
   return Math.max(0, Math.min(100, Math.round((part / whole) * 100)));
@@ -191,21 +214,7 @@ export function renderHtmlReceipt(receipt: Receipt): string {
   const plannedLeftCents = receipt.budgetCents - list.totalCents;
   const claimCount = receipt.verdicts.length;
   const evidenceCount = list.items.length;
-  const issued = new Date(receipt.createdAt);
-  const issueStamp = Number.isNaN(issued.getTime())
-    ? "UNDATED"
-    : `${issued.getUTCFullYear()}${String(issued.getUTCMonth() + 1).padStart(2, "0")}${String(
-        issued.getUTCDate(),
-      ).padStart(2, "0")}`;
-  let receiptHash = 0;
-  for (const character of `${receipt.createdAt}:${receipt.originalClaim}`) {
-    receiptHash = (receiptHash * 31 + character.charCodeAt(0)) >>> 0;
-  }
-  const receiptNumber = `RCP ${issueStamp} ${receiptHash
-    .toString(16)
-    .toUpperCase()
-    .padStart(8, "0")
-    .slice(-4)}`;
+  const receiptNumber = receiptId(receipt);
   const runLabel =
     receipt.mode === "mock" ? "Mock run" : "Live run";
   const settlementLabel = receipt.mode === "mock" ? "Simulated" : "USDC on Base";

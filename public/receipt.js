@@ -1,109 +1,389 @@
-const demoClaim = "Solana activity is collapsing, Bitcoin is already crashing, and a major event will shake the market this week.";
+/*
+  Receipt page data rule.
 
-const liveFindings = [
-  { part: "Solana activity is collapsing", verdict: "Mixed", cls: "mixed", confidence: 60, why: "Transactions per week are down 19.9 percent, success rate is up 3.4 percent and block time is up 11.4 percent. A drift, not the collapse the wording claims.", evidence: "Network activity" },
-  { part: "Bitcoin is already crashing", verdict: "Contradicted", cls: "contradicted", confidence: 84, why: "Bitcoin is up 8.4 percent over the last day and down 2.7 percent over seven days. That move goes against the claim.", evidence: "Market brief" },
-  { part: "a major event will shake the market this week", verdict: "Mixed", cls: "mixed", confidence: 64, why: "The ECB rate decision on 17 Dec 2026 is confirmed at the highest importance level. Whether it shakes the market stays a prediction.", evidence: "Event risk" },
-];
+  This page renders only a Receipt object produced by the investigation
+  engine. A mock receipt reaches it from POST /api/investigate, which runs
+  runClaimia on the server with MockPaymentClient, and is kept in
+  sessionStorage so refresh keeps the same receipt. The separate
+  historical live proof page loads its recorded Receipt object from
+  /live-proof-receipt.json.
 
-const liveEvidence = [
-  { title: "Network activity", purpose: "Chain activity behind the Solana part of the claim.", price: "$0.03", part: "For claim part 1", tx: "0x47e8db9b994cd16021bc3cbc4e7642c0d9cd03047b221014dc0f4ec9c23d0cf3", short: "0x47e8db9b…3d0cf3" },
-  { title: "Market brief", purpose: "Price movement behind the Bitcoin part of the claim.", price: "$0.01", part: "For claim part 2", tx: "0x0d816f0c134dff66ecb0c0a8b4e0e9810b50e3862e2887b111315cc78d02b04e", short: "0x0d816f0c…02b04e" },
-  { title: "Event risk", purpose: "Scheduled events in the week of the claim.", price: "$0.05", part: "For claim part 3", tx: "0x1b264894a7a147e84b2174a3e6d4c359ddae12928a98cbbacaf0eb6aaff7ca45", short: "0x1b264894…f7ca45" },
-];
+  There is no claim splitting, evidence routing, verdict or payment logic
+  in this file. Client stored data is accepted only for mock receipts with
+  no transaction and no payer, so browser storage can never be used to
+  present a fabricated live payment as proof.
+*/
 
-const shelf = {
-  market: { title: "Market brief", priceCents: 1 },
-  network: { title: "Network activity", priceCents: 3 },
-  event: { title: "Event risk", priceCents: 5 },
-  stablecoins: { title: "Stablecoin snapshot", priceCents: 2 },
-  stablecoinEvents: { title: "Stablecoin control events", priceCents: 2 },
-  research: { title: "Coin research brief", priceCents: 5 },
+const RECEIPT_STORAGE_KEY = "claimiaReceipt";
+const INVESTIGATION_STORAGE_KEY = "claimiaInvestigation";
+const CONFIRMED_STORAGE_KEY = "claimiaMockConfirmed";
+const STAMPS = new Set(["supported", "contradicted", "mixed", "not enough evidence"]);
+const STAMP_LABEL = {
+  supported: "Supported",
+  contradicted: "Contradicted",
+  mixed: "Mixed",
+  "not enough evidence": "Not enough evidence",
+};
+const STAMP_CLASS = {
+  supported: "supported",
+  contradicted: "contradicted",
+  mixed: "mixed",
+  "not enough evidence": "none",
 };
 
-function splitClaim(text) {
-  return text.replace(/\s+/g, " ").split(/,|\band\b/i).map((p) => p.trim().replace(/[.?!]+$/, "")).filter(Boolean).slice(0, 6);
+let currentReceipt = null;
+let currentReceiptId = "";
+let currentSource = "";
+let receiptText = "";
+let shareState = null;
+
+function money(cents) {
+  return `$${(cents / 100).toFixed(2)}`;
 }
-function routePart(part) {
-  const text = part.toLowerCase();
-  if (/\b(will|going to|tomorrow|next week|soon|predict|forecast|moon|scam|best|worst|should)\b/.test(text) && !/\b(event|rate decision|calendar|scheduled)\b/.test(text)) return { refusal: "Predictions and opinions cannot be settled by the evidence shelf." };
-  if (/\b(usdc|usdt|stablecoin|reserve|control|freeze|mint|burn)\b/.test(text)) return { evidence: /\b(control|freeze|mint|burn|event|events)\b/.test(text) ? shelf.stablecoinEvents : shelf.stablecoins };
-  if (/\b(event|rate decision|cpi|jobs report|calendar|scheduled|shake the market)\b/.test(text)) return { evidence: shelf.event };
-  if (/\b(activity|network|transactions|fees|blocks|addresses|senders|throughput|collapsing|rising)\b/.test(text) && /\b(solana|ethereum|bitcoin|arbitrum|polygon|avalanche|bnb|ton|near|stellar|sui|aptos|tron|cronos|fantom|injective|mantle|optimism|provenance|tezos)\b/.test(text)) return { evidence: shelf.network };
-  if (/\b(bitcoin|btc|ethereum|eth|solana|sol|xrp|price|crashing|crash|pumping|dumped|fell|rising|falling|market)\b/.test(text)) return { evidence: shelf.market };
-  if (/\b(research|brief|token|coin|protocol)\b/.test(text)) return { evidence: shelf.research };
-  return { refusal: "No approved evidence source clearly matches this part, so Claimia would not guess." };
-}
-function money(cents) { return `$${(cents / 100).toFixed(2)}`; }
 function element(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
 }
-function readSession() {
-  try {
-    const raw = sessionStorage.getItem("claimiaInvestigation");
-    const confirmed = sessionStorage.getItem("claimiaMockConfirmed") === "1";
-    if (!raw) return { claim: null, budgetCents: 10, confirmed };
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed.claim !== "string") return { claim: null, budgetCents: 10, confirmed };
-    const claim = parsed.claim.trim();
-    if (claim.length < 12 || claim.length > 600) return { claim: null, budgetCents: 10, confirmed };
-    const budgetCents = [10, 50, 100].includes(parsed.budgetCents) ? parsed.budgetCents : 10;
-    return { claim, budgetCents, confirmed };
-  } catch { return { claim: null, budgetCents: 10, confirmed: false }; }
+function setText(selector, text) {
+  document.querySelector(selector).textContent = text;
 }
-function setText(selector, text) { document.querySelector(selector).textContent = text; }
+function isRecord(value) {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+function isText(value) {
+  return typeof value === "string" && value.length > 0;
+}
+function isCents(value) {
+  return Number.isInteger(value) && value >= 0 && value <= 100;
+}
+function shortAddress(value) {
+  return value && value.length > 12 ? `${value.slice(0, 6)}…${value.slice(-4)}` : value;
+}
+function shortHash(value) {
+  return value && value.length > 18 ? `${value.slice(0, 10)}…${value.slice(-6)}` : value;
+}
+function prettyDate(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "Date unavailable";
+  return date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
 
-function renderFindings(findings) {
+/*
+  Structural validation before rendering. Totals must agree with the
+  purchases, the shopping list must agree with its items, and a mock
+  receipt must carry no transaction or payer. A live receipt is accepted
+  only from the server recorded historical proof file, never from
+  browser storage.
+*/
+function validateReceipt(value, { allowLive = false } = {}) {
+  if (!isRecord(value)) return null;
+  const receipt = value;
+  if (!isText(receipt.originalClaim) || receipt.originalClaim.length > 600) return null;
+  if (!isText(receipt.createdAt) || Number.isNaN(new Date(receipt.createdAt).getTime())) return null;
+  if (receipt.mode !== "mock" && receipt.mode !== "live") return null;
+  if (receipt.mode === "live" && !allowLive) return null;
+  if (!isCents(receipt.totalSpentCents) || !isCents(receipt.budgetCents)) return null;
+  if (receipt.budgetCents < 1 || receipt.totalSpentCents > receipt.budgetCents) return null;
+  if (!isRecord(receipt.shoppingList)) return null;
+  const list = receipt.shoppingList;
+  if (!Array.isArray(list.items) || !Array.isArray(list.refusals)) return null;
+  if (!isCents(list.totalCents) || list.budgetCents !== receipt.budgetCents) return null;
+  if (typeof list.withinBudget !== "boolean") return null;
+  if (!Array.isArray(receipt.purchases) || !Array.isArray(receipt.verdicts)) return null;
+  if (receipt.verdicts.length === 0 || receipt.purchases.length > 3) return null;
+
+  let plannedCents = 0;
+  for (const item of list.items) {
+    if (!isRecord(item) || !isText(item.id) || !isText(item.title)) return null;
+    if (!isText(item.url) || !isText(item.path) || !isText(item.reason)) return null;
+    if (!isCents(item.priceCents) || !Array.isArray(item.servesClaims)) return null;
+    if (!item.servesClaims.every(isText)) return null;
+    plannedCents += item.priceCents;
+  }
+  if (plannedCents !== list.totalCents) return null;
+  for (const refusal of list.refusals) {
+    if (!isRecord(refusal) || !isText(refusal.text) || !isText(refusal.reason)) return null;
+  }
+
+  let spentCents = 0;
+  for (const purchase of receipt.purchases) {
+    if (!isRecord(purchase) || !isText(purchase.evidenceId) || !isText(purchase.title)) return null;
+    if (!isText(purchase.path) || !isCents(purchase.priceCents)) return null;
+    if (purchase.mode !== receipt.mode || !isText(purchase.network)) return null;
+    if (receipt.mode === "mock") {
+      if (purchase.transaction !== null || purchase.payer !== null) return null;
+    } else {
+      if (
+        purchase.transaction !== null &&
+        !/^0x[0-9a-fA-F]{64}$/.test(purchase.transaction)
+      ) return null;
+      if (purchase.payer !== null && !/^0x[0-9a-fA-F]{40}$/.test(purchase.payer)) return null;
+    }
+    spentCents += purchase.priceCents;
+  }
+  if (spentCents !== receipt.totalSpentCents) return null;
+
+  for (const verdict of receipt.verdicts) {
+    if (!isRecord(verdict) || !isRecord(verdict.claim)) return null;
+    if (!isText(verdict.claim.id) || !isText(verdict.claim.text)) return null;
+    if (!STAMPS.has(verdict.stamp)) return null;
+    if (!Number.isInteger(verdict.confidence) || verdict.confidence < 0 || verdict.confidence > 100) return null;
+    if (!isText(verdict.explanation) || !Array.isArray(verdict.evidenceTitles)) return null;
+    if (!verdict.evidenceTitles.every(isText)) return null;
+  }
+  return receipt;
+}
+
+function validateEnvelope(value, options) {
+  if (!isRecord(value) || !isText(value.receiptId)) return null;
+  const receipt = validateReceipt(value.receipt, options);
+  if (!receipt) return null;
+  return { receiptId: value.receiptId, receipt, source: isText(value.source) ? value.source : "" };
+}
+
+function readStoredReceipt() {
+  try {
+    const raw = sessionStorage.getItem(RECEIPT_STORAGE_KEY);
+    if (!raw) return null;
+    const envelope = validateEnvelope(JSON.parse(raw), { allowLive: false });
+    if (!envelope || envelope.receipt.mode !== "mock") return null;
+    return envelope;
+  } catch {
+    return null;
+  }
+}
+
+function storeReceipt(envelope) {
+  try {
+    sessionStorage.setItem(RECEIPT_STORAGE_KEY, JSON.stringify(envelope));
+  } catch {
+    /* Refresh may lose the receipt if storage is unavailable. */
+  }
+}
+
+function readInvestigation() {
+  try {
+    const raw = sessionStorage.getItem(INVESTIGATION_STORAGE_KEY);
+    const confirmed = sessionStorage.getItem(CONFIRMED_STORAGE_KEY) === "1";
+    if (!raw || !confirmed) return null;
+    const parsed = JSON.parse(raw);
+    if (!isRecord(parsed) || typeof parsed.claim !== "string") return null;
+    const claim = parsed.claim.trim();
+    if (claim.length < 12 || claim.length > 600) return null;
+    const budgetCents = [10, 50, 100].includes(parsed.budgetCents) ? parsed.budgetCents : 10;
+    return { claim, budgetCents, mode: "mock" };
+  } catch {
+    return null;
+  }
+}
+
+async function requestMockReceipt(investigation) {
+  const response = await fetch("/api/investigate", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(investigation),
+  });
+  const value = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(value && isText(value.error) ? value.error : "The mock investigation could not be run.");
+  }
+  const envelope = validateEnvelope(value, { allowLive: false });
+  if (!envelope || envelope.receipt.mode !== "mock") {
+    throw new Error("The investigation returned a receipt this page cannot verify.");
+  }
+  return { ...envelope, source: "mock-investigation" };
+}
+
+async function loadHistoricalReceipt() {
+  const response = await fetch("/live-proof-receipt.json", { cache: "no-store" });
+  if (!response.ok) throw new Error("The historical live proof receipt could not be loaded.");
+  const envelope = validateEnvelope(await response.json(), { allowLive: true });
+  if (!envelope || envelope.receipt.mode !== "live") {
+    throw new Error("The historical live proof receipt could not be verified.");
+  }
+  return envelope;
+}
+
+/*
+  Presentation summary only. The stamps themselves come from the engine
+  verdicts; this counts them for the headline and invents no new verdict.
+*/
+function overallSummary(receipt) {
+  const stamps = receipt.verdicts.map((verdict) => verdict.stamp);
+  const counts = new Map();
+  for (const stamp of stamps) counts.set(stamp, (counts.get(stamp) || 0) + 1);
+  const parts = [...counts.entries()].map(
+    ([stamp, count]) => `${count} ${STAMP_LABEL[stamp].toLowerCase()}`,
+  );
+  let title;
+  let stamp;
+  if (counts.size === 1) {
+    stamp = stamps[0];
+    title = stamp === "not enough evidence" ? "Not enough evidence." : `${STAMP_LABEL[stamp]} overall.`;
+  } else if (counts.has("not enough evidence") && counts.size === 2 && counts.has("supported")) {
+    stamp = "mixed";
+    title = "Mixed overall.";
+  } else {
+    stamp = "mixed";
+    title = "Mixed overall.";
+  }
+  return {
+    title,
+    stamp,
+    label: title.replace(/\.$/, ""),
+    why: `The engine stamped ${receipt.verdicts.length} ${receipt.verdicts.length === 1 ? "part" : "parts"}: ${parts.join(", ")}. Each stamp below names the evidence behind it.`,
+  };
+}
+
+function claimNumbers(receipt, claimIds) {
+  const numbers = claimIds
+    .map((id) => receipt.verdicts.findIndex((verdict) => verdict.claim.id === id) + 1)
+    .filter((number) => number > 0);
+  if (numbers.length === 0) return "For this claim";
+  if (numbers.length === 1) return `For claim part ${numbers[0]}`;
+  return `For claim parts ${numbers.slice(0, -1).join(", ")} and ${numbers[numbers.length - 1]}`;
+}
+
+function renderFindings(receipt) {
   const list = document.querySelector("#findings-list");
   list.replaceChildren();
-  findings.forEach((finding, index) => {
+  receipt.verdicts.forEach((verdict, index) => {
     const row = element("article", "finding");
     row.append(element("span", "part-num", String(index + 1)));
     const body = element("div");
-    body.append(element("h3", "", finding.part), element("p", "why", finding.why));
+    body.append(element("h3", "", verdict.claim.text), element("p", "why", verdict.explanation));
     const conf = element("div", "conf");
     const label = element("p", "conf-label");
-    label.append(element("span", "", "Confidence"), element("strong", "", typeof finding.confidence === "number" ? `${finding.confidence} of 100` : "Unavailable"));
-    conf.append(label);
-    if (typeof finding.confidence === "number") {
-      const bar = element("div", "conf-bar");
-      const fill = element("span", finding.cls);
-      fill.style.width = `${finding.confidence}%`;
-      bar.append(fill);
-      conf.append(bar);
-    }
+    label.append(
+      element("span", "", "Confidence"),
+      element("strong", "", `${verdict.confidence} of 100`),
+    );
+    const bar = element("div", "conf-bar");
+    const fill = element("span", STAMP_CLASS[verdict.stamp]);
+    fill.style.width = `${verdict.confidence}%`;
+    bar.append(fill);
+    conf.append(label, bar);
     body.append(conf);
     const line = element("p", "evidence-line");
-    line.append(document.createTextNode(finding.evidenceLabel || "Evidence examined: "), element("strong", "", finding.evidence));
+    line.append(
+      document.createTextNode("Evidence examined: "),
+      element("strong", "", verdict.evidenceTitles.length ? verdict.evidenceTitles.join(", ") : "none"),
+    );
     body.append(line);
-    row.append(body, element("span", `stamp ${finding.cls}`, finding.verdict));
+    row.append(body, element("span", `stamp ${STAMP_CLASS[verdict.stamp]}`, STAMP_LABEL[verdict.stamp]));
     list.append(row);
   });
 }
 
-function renderEvidence(rows) {
+function ledgerRows(receipt) {
+  const rows = [];
+  for (const item of receipt.shoppingList.items) {
+    const purchase = receipt.purchases.find(
+      (candidate) => candidate.evidenceId === item.id && candidate.path === item.path,
+    );
+    rows.push({
+      title: item.title,
+      purpose: item.reason,
+      provider: item.path,
+      part: claimNumbers(receipt, item.servesClaims),
+      price: money(item.priceCents),
+      priceCents: item.priceCents,
+      status: purchase
+        ? receipt.mode === "live"
+          ? "Paid live"
+          : "Simulated purchase"
+        : "Not purchased",
+      pillCls: purchase ? (receipt.mode === "live" ? "paid" : "mock") : "planned",
+      purchase: purchase || null,
+      refusal: null,
+    });
+  }
+  for (const purchase of receipt.purchases) {
+    const planned = receipt.shoppingList.items.some(
+      (item) => item.id === purchase.evidenceId && item.path === purchase.path,
+    );
+    if (!planned) {
+      rows.push({
+        title: purchase.title,
+        purpose: "Purchased evidence recorded by the engine.",
+        provider: purchase.path,
+        part: "For this claim",
+        price: money(purchase.priceCents),
+        priceCents: purchase.priceCents,
+        status: receipt.mode === "live" ? "Paid live" : "Simulated purchase",
+        pillCls: receipt.mode === "live" ? "paid" : "mock",
+        purchase,
+        refusal: null,
+      });
+    }
+  }
+  for (const refusal of receipt.shoppingList.refusals) {
+    rows.push({
+      title: "Refused to buy",
+      purpose: refusal.reason,
+      provider: "No evidence purchase",
+      part: refusal.text,
+      price: money(0),
+      priceCents: 0,
+      status: "Refused",
+      pillCls: "refused",
+      purchase: null,
+      refusal,
+    });
+  }
+  return rows;
+}
+
+function renderEvidence(receipt) {
   const list = document.querySelector("#evidence-list");
   list.replaceChildren();
   const head = element("div", "ev-head");
   head.setAttribute("aria-hidden", "true");
   head.append(element("span", "", "Evidence"), element("span", "", "Price"), element("span", "", "Status"));
   list.append(head);
+  const rows = ledgerRows(receipt);
+  if (rows.length === 0) {
+    const item = element("article", "ev-row");
+    const main = element("div", "ev-main");
+    main.append(
+      element("h3", "", "No evidence purchase"),
+      element("p", "ev-purpose", "The shopping list was empty for this investigation."),
+    );
+    const status = element("div", "ev-status");
+    status.append(element("span", "pill planned", "Nothing bought"));
+    item.append(main, element("p", "ev-price", money(0)), status);
+    list.append(item);
+    return rows;
+  }
   rows.forEach((row) => {
     const item = element("article", "ev-row");
     const main = element("div", "ev-main");
     main.append(element("h3", "", row.title), element("p", "ev-purpose", row.purpose));
     const meta = element("p", "ev-meta");
     meta.append(element("span", "", row.provider), element("span", "", row.part));
-    if (row.tx) {
+    if (row.purchase && row.purchase.transaction) {
       const txLine = element("span");
-      const link = element("a", "", row.short);
-      link.href = `https://basescan.org/tx/${row.tx}`;
-      link.target = "_blank"; link.rel = "noopener"; link.title = row.tx;
+      const link = element("a", "", shortHash(row.purchase.transaction));
+      link.href = `https://basescan.org/tx/${row.purchase.transaction}`;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.title = row.purchase.transaction;
       txLine.append(document.createTextNode("Transaction "), link);
       meta.append(txLine);
+    } else if (row.purchase && receipt.mode === "mock") {
+      meta.append(element("span", "", "Simulated payment. No transaction exists."));
+    } else if (row.purchase && receipt.mode === "live") {
+      meta.append(element("span", "", "Transaction proof was not returned by the seller."));
+    }
+    if (row.purchase && row.purchase.payer) {
+      meta.append(element("span", "", `Payer ${shortAddress(row.purchase.payer)}`));
     }
     main.append(meta);
     const status = element("div", "ev-status");
@@ -111,103 +391,203 @@ function renderEvidence(rows) {
     item.append(main, element("p", "ev-price", row.price), status);
     list.append(item);
   });
+  return rows;
 }
 
-let receiptText = "";
-let shareState = { live: true, claim: demoClaim, verdict: "Mixed overall", total: "$0.09" };
-
-function renderLive() {
-  setText("#original-claim", `“${demoClaim}”`);
-  setText("#overall-title", "Mixed overall.");
-  setText("#overall-why", "One part is contradicted and two parts are mixed, so the whole claim does not hold as stated.");
-  setText("#findings-note", "Each stamp names the evidence behind it.");
-  setText("#evidence-note", "Bought live through x402. Prices paid, not estimates.");
-  renderFindings(liveFindings);
-  renderEvidence(liveEvidence.map((row) => ({ ...row, provider: "Blockchain IQ x402 catalog", status: "Paid live", pillCls: "paid" })));
-  setText("#total-spent", "$0.09"); setText("#budget", "$0.10"); setText("#remaining", "$0.01");
-  setText("#payment-line", "Live mode. Paid in USDC on Base from 0x88CB…5002. Select a hash in the ledger to open it on Basescan.");
-  receiptText = [
-    "CLAIMIA EVIDENCE RECEIPT", "Receipt CLM 20261217 001. Issued 17 Dec 2026. Live mode.", "",
-    `Original claim: ${demoClaim}`, "", "Final verdict: Mixed overall.",
-    "One part is contradicted and two parts are mixed, so the whole claim does not hold as stated.", "",
+function buildReceiptText(receipt, receiptId, overall, rows) {
+  const remainingCents = receipt.budgetCents - receipt.totalSpentCents;
+  const lines = [
+    "CLAIMIA EVIDENCE RECEIPT",
+    `Receipt ${receiptId}. Issued ${prettyDate(receipt.createdAt)}. ${receipt.mode === "live" ? "Live" : "Mock"} mode.`,
+    "",
+    `Original claim: ${receipt.originalClaim}`,
+    "",
+    `Final verdict: ${overall.label}.`,
+    overall.why,
+    "",
     "Findings:",
-    ...liveFindings.map((f, i) => `${i + 1}. ${f.part}: ${f.verdict}, confidence ${f.confidence} of 100. Evidence: ${f.evidence}.`),
-    "", "Evidence ledger:",
-    ...liveEvidence.map((e) => `${e.title}: ${e.price}, Paid live, transaction ${e.tx}`),
-    "", "Total spent $0.09. Budget $0.10. Remaining $0.01.",
-    "Paid in USDC on Base from 0x88CB…5002.", "", "Every claim leaves a trail. Keep the receipt.",
-  ].join("\n");
+    ...receipt.verdicts.map(
+      (verdict, index) =>
+        `${index + 1}. ${verdict.claim.text}: ${STAMP_LABEL[verdict.stamp]}, confidence ${verdict.confidence} of 100. ${verdict.explanation} Evidence: ${verdict.evidenceTitles.length ? verdict.evidenceTitles.join(", ") : "none"}.`,
+    ),
+    "",
+    "Evidence ledger:",
+    ...(rows.length
+      ? rows.map((row) => {
+          const proof = row.purchase && row.purchase.transaction
+            ? `, transaction ${row.purchase.transaction}`
+            : row.purchase && receipt.mode === "mock"
+              ? ", simulated payment, no transaction exists"
+              : "";
+          return `${row.title}: ${row.price}, ${row.status}${proof}. ${row.purpose}`;
+        })
+      : ["No evidence purchase."]),
+    "",
+    `Total spent ${money(receipt.totalSpentCents)}. Budget ${money(receipt.budgetCents)}. Remaining ${money(remainingCents)}.`,
+    receipt.mode === "live"
+      ? "Live mode. Payment details are shown only where the recorded purchase returned them."
+      : "Mock mode. Simulated purchases only. No real payment was made and no real blockchain transaction occurred.",
+    "",
+    "Every claim leaves a trail. Keep the receipt.",
+  ];
+  return lines.join("\n");
 }
 
-function renderMock(claim, budgetCents) {
-  shareState = { live: false, claim, verdict: "Not enough evidence", total: "$0.00" };
-  setText("#receipt-no", "Mock preview");
-  setText("#receipt-date", "No payment issued");
-  const pill = document.querySelector("#mode-pill");
-  pill.textContent = "Mock"; pill.className = "mode-pill mock";
-  setText("#original-claim", `“${claim}”`);
-  setText("#overall-title", "Not enough evidence.");
-  setText("#overall-why", "No evidence was bought for this claim, so no part of it can be stamped yet. A plan is not proof.");
-  const stamp = document.querySelector("#overall-stamp");
-  stamp.textContent = "Not enough evidence"; stamp.className = "big-stamp none";
-  setText("#findings-note", "Planned evidence is named. Nothing here was examined.");
-  setText("#evidence-note", "Planned prices from the approved shelf. Nothing paid.");
+function setActionsEnabled(enabled) {
+  for (const selector of ["#download-html-btn", "#print-btn", "#download-btn", "#copy-btn", "#share-x-btn", "#share-btn"]) {
+    const button = document.querySelector(selector);
+    if (button) button.disabled = !enabled;
+  }
+}
 
-  const findings = []; const rows = []; const seen = new Set();
-  splitClaim(claim).forEach((part, index) => {
-    const routed = routePart(part);
-    if (routed.refusal) {
-      findings.push({ part, verdict: "Not enough evidence", cls: "none", confidence: null, why: routed.refusal, evidence: "none approved", evidenceLabel: "Evidence planned: " });
+function renderReceipt(envelope) {
+  const { receipt, receiptId } = envelope;
+  currentReceipt = receipt;
+  currentReceiptId = receiptId;
+  currentSource = envelope.source || "";
+  const overall = overallSummary(receipt);
+  const remainingCents = receipt.budgetCents - receipt.totalSpentCents;
+  const historical = currentSource === "historical-live-proof";
+
+  setText("#receipt-no", receiptId);
+  setText("#receipt-date", `Issued ${prettyDate(receipt.createdAt)}`);
+  const pill = document.querySelector("#mode-pill");
+  pill.textContent = historical ? "Historical live proof" : receipt.mode === "live" ? "Live" : "Mock";
+  pill.className = receipt.mode === "mock" ? "mode-pill mock" : "mode-pill";
+  setText("#original-claim", `“${receipt.originalClaim}”`);
+  setText("#overall-title", overall.title);
+  setText("#overall-why", overall.why);
+  const stamp = document.querySelector("#overall-stamp");
+  stamp.textContent = STAMP_LABEL[overall.stamp];
+  stamp.className = `big-stamp ${STAMP_CLASS[overall.stamp]}`;
+  setText(
+    "#findings-note",
+    receipt.mode === "mock"
+      ? "Mock investigation. Stamps use simulated evidence from the engine."
+      : "Each stamp names the evidence behind it.",
+  );
+  setText(
+    "#evidence-note",
+    receipt.mode === "mock"
+      ? "Simulated purchases. No money moved."
+      : "Bought live through x402. Prices paid, not estimates.",
+  );
+  renderFindings(receipt);
+  const rows = renderEvidence(receipt);
+  setText("#total-spent", money(receipt.totalSpentCents));
+  setText("#budget", money(receipt.budgetCents));
+  setText("#remaining", money(remainingCents));
+  const payers = [...new Set(receipt.purchases.map((purchase) => purchase.payer).filter(Boolean))];
+  setText(
+    "#payment-line",
+    receipt.mode === "mock"
+      ? `Mock mode. ${money(receipt.totalSpentCents)} of simulated evidence purchases. No real payment was made and no real blockchain transaction occurred.`
+      : `Live mode. Paid in USDC on Base${payers.length ? ` from ${payers.map(shortAddress).join(", ")}` : ""}. Select a hash in the ledger to open it on Basescan.`,
+  );
+  receiptText = buildReceiptText(receipt, receiptId, overall, rows);
+  shareState = {
+    live: receipt.mode === "live",
+    historical,
+    claim: receipt.originalClaim,
+    verdict: overall.label,
+    total: money(receipt.totalSpentCents),
+  };
+  setActionsEnabled(true);
+}
+
+function renderEmpty(message) {
+  currentReceipt = null;
+  currentReceiptId = "";
+  currentSource = "";
+  receiptText = "";
+  shareState = null;
+  setText("#receipt-no", "No receipt yet");
+  setText("#receipt-date", "No investigation receipt is available yet");
+  const pill = document.querySelector("#mode-pill");
+  pill.textContent = "Empty";
+  pill.className = "mode-pill mock";
+  setText("#original-claim", "No investigation receipt is available yet.");
+  setText("#overall-title", "Start an investigation.");
+  setText(
+    "#overall-why",
+    message || "Complete a mock investigation first. This page will then show the actual receipt generated by the engine.",
+  );
+  const stamp = document.querySelector("#overall-stamp");
+  stamp.textContent = "No receipt";
+  stamp.className = "big-stamp none";
+  setText("#findings-note", "Nothing has been examined in this session.");
+  setText("#evidence-note", "Nothing has been bought in this session.");
+  const findings = document.querySelector("#findings-list");
+  findings.replaceChildren(element("p", "empty-note", "No findings yet. A receipt appears after an investigation is completed."));
+  const evidence = document.querySelector("#evidence-list");
+  evidence.replaceChildren(element("p", "empty-note", "No evidence ledger yet. No payment is being claimed here."));
+  setText("#total-spent", money(0));
+  setText("#budget", money(0));
+  setText("#remaining", money(0));
+  setText("#payment-line", "No investigation has run in this session, so no payment, transaction or wallet is shown.");
+  setActionsEnabled(false);
+}
+
+async function initialiseReceipt() {
+  renderEmpty("Loading the receipt for this session.");
+  setActionsEnabled(false);
+  try {
+    if (document.body.dataset.receiptSource === "historical-live-proof") {
+      renderReceipt(await loadHistoricalReceipt());
       return;
     }
-    findings.push({ part, verdict: "Not enough evidence", cls: "none", confidence: null, why: "Evidence was planned for this part, but mock mode bought nothing, so the part stays unexamined.", evidence: `${routed.evidence.title}, planned only`, evidenceLabel: "Evidence planned: " });
-    if (!seen.has(routed.evidence.title)) {
-      seen.add(routed.evidence.title);
-      rows.push({ title: routed.evidence.title, purpose: "Planned on the evidence screen. Not bought and not examined.", provider: "Blockchain IQ x402 catalog", part: `For claim part ${index + 1}`, price: money(routed.evidence.priceCents), status: "Planned, not purchased", pillCls: "planned" });
+    const stored = readStoredReceipt();
+    if (stored) {
+      renderReceipt(stored);
+      return;
     }
-  });
-  renderFindings(findings.length ? findings : [{ part: claim, verdict: "Not enough evidence", cls: "none", confidence: null, why: "No testable parts were found, and mock mode bought nothing.", evidence: "none approved", evidenceLabel: "Evidence planned: " }]);
-  renderEvidence(rows.length ? rows : [{ title: "No evidence purchase", purpose: "Claimia will not guess where the shelf has no clear match.", provider: "No approved provider", part: "For this claim", price: "$0.00", status: "Refused", pillCls: "planned" }]);
-  setText("#total-spent", "$0.00"); setText("#budget", money(budgetCents)); setText("#remaining", money(budgetCents));
-  setText("#payment-line", "Mock mode. No real payment was made and no real blockchain transaction occurred.");
-  receiptText = [
-    "CLAIMIA EVIDENCE RECEIPT", "Mock preview. No payment issued.", "",
-    `Original claim: ${claim}`, "", "Final verdict: Not enough evidence.",
-    "No evidence was bought for this claim, so no part of it can be stamped yet.", "",
-    "Evidence planned, not purchased:",
-    ...(rows.length ? rows.map((r) => `${r.title}: planned price ${r.price}`) : ["No evidence purchase approved."]),
-    "", `Total spent $0.00. Budget ${money(budgetCents)}. Remaining ${money(budgetCents)}.`,
-    "Mock mode. No real payment was made and no real blockchain transaction occurred.", "",
-    "Every claim leaves a trail. Keep the receipt.",
-  ].join("\n");
+    const investigation = readInvestigation();
+    if (!investigation) {
+      renderEmpty();
+      return;
+    }
+    const envelope = await requestMockReceipt(investigation);
+    storeReceipt(envelope);
+    renderReceipt(envelope);
+  } catch (error) {
+    renderEmpty(
+      error instanceof Error
+        ? `${error.message} No receipt is shown rather than inventing one.`
+        : "The receipt could not be loaded. No receipt is shown rather than inventing one.",
+    );
+  }
 }
-
-const session = readSession();
-if (!session.claim || (session.claim === demoClaim && !session.confirmed)) renderLive();
-else renderMock(session.claim, session.budgetCents);
 
 const status = document.querySelector("#action-status");
 function say(text) { status.textContent = text; }
+function requireReceipt() {
+  if (currentReceipt && shareState) return true;
+  say("No investigation receipt is available yet.");
+  return false;
+}
 
 function receiptFileStem() {
-  const receiptNo = document.querySelector("#receipt-no")?.textContent.trim() || "";
-  if (receiptNo === "CLM 20261217 001") return "Claimia-Evidence-Receipt-CLM-20261217-001";
-  if (/mock/i.test(receiptNo)) return "Claimia-Evidence-Receipt-Mock-Preview";
-  const slug = receiptNo.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
+  const slug = currentReceiptId.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
   return slug ? `Claimia-Evidence-Receipt-${slug}` : "Claimia-Evidence-Receipt";
+}
+function escapeHtml(text) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
 document.querySelector("#download-btn").addEventListener("click", () => {
+  if (!requireReceipt()) return;
   downloadBlob(receiptText, "text/plain;charset=utf-8", `${receiptFileStem()}.txt`, "Text receipt downloaded.");
 });
 
 async function copyDetails() {
+  if (!requireReceipt()) return false;
   try { await navigator.clipboard.writeText(receiptText); say("Receipt details copied."); return true; }
   catch { say("Copy was blocked by the browser. Use Download receipt instead."); return false; }
 }
 document.querySelector("#copy-btn").addEventListener("click", copyDetails);
 
 document.querySelector("#share-btn").addEventListener("click", async () => {
+  if (!requireReceipt()) return;
   const shareData = { title: "Claimia evidence receipt", text: receiptText, url: window.location.href };
   if (navigator.share) {
     try { await navigator.share(shareData); say("Receipt shared."); }
@@ -259,7 +639,7 @@ async function buildDesignedReceiptHtml() {
   receipt.querySelectorAll("img.mark").forEach((img) => { img.src = logoDataUri; });
   const stageLine = document.querySelector(".stage-line")?.textContent.trim()
     || "From a statement to the evidence behind it. Every step accounted for.";
-  const receiptNo = document.querySelector("#receipt-no")?.textContent.trim() || "Evidence receipt";
+  const receiptNo = escapeHtml(currentReceiptId || "Evidence receipt");
 
   return `<!doctype html>
 <html lang="en">
@@ -280,7 +660,7 @@ body{padding:28px 0 48px}
 </head>
 <body>
 <main class="stage">
-  <p class="stage-line">${stageLine}</p>
+  <p class="stage-line">${escapeHtml(stageLine)}</p>
   ${receipt.outerHTML}
 </main>
 </body>
@@ -290,6 +670,7 @@ body{padding:28px 0 48px}
 
 const htmlBtn = document.querySelector("#download-html-btn");
 if (htmlBtn) htmlBtn.addEventListener("click", async () => {
+  if (!requireReceipt()) return;
   const filename = `${receiptFileStem()}.html`;
   htmlBtn.disabled = true;
   say("Preparing receipt.");
@@ -299,11 +680,11 @@ if (htmlBtn) htmlBtn.addEventListener("click", async () => {
   } catch {
     say("The designed receipt could not be prepared. Use Print / PDF instead.");
   } finally {
-    htmlBtn.disabled = false;
+    htmlBtn.disabled = !currentReceipt;
   }
 });
 const printBtn = document.querySelector("#print-btn");
-if (printBtn) printBtn.addEventListener("click", () => { say("Opening print preview."); window.print(); });
+if (printBtn) printBtn.addEventListener("click", () => { if (!requireReceipt()) return; say("Opening print preview."); window.print(); });
 
 
 function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
@@ -336,7 +717,7 @@ async function downloadReceiptImage() {
   ctx.font = "500 26px Satoshi, Arial, sans-serif"; ctx.fillStyle = "#079669"; ctx.fillText("FINAL VERDICT", 120, y+95);
   ctx.font = "300 76px Satoshi, Arial, sans-serif"; ctx.fillStyle = "#063d29"; ctx.fillText(shareState.verdict + ".", 120, y+180);
   ctx.font = "400 34px Satoshi, Arial, sans-serif";
-  ctx.fillText(shareState.live ? `${shareState.total} evidence paid` : "Mock preview. No evidence bought.", 120, y+245);
+  ctx.fillText(shareState.live ? `${shareState.total} evidence paid` : `Mock receipt. ${shareState.total} simulated.`, 120, y+245);
   ctx.font = "500 30px Satoshi, Arial, sans-serif"; ctx.fillStyle = "#079669";
   ctx.fillText("Every claim leaves a trail.", 120, 930);
   ctx.font = "400 26px Satoshi, Arial, sans-serif"; ctx.fillStyle = "#52705f"; ctx.fillText("claimia.vercel.app", 120, 972);
@@ -349,10 +730,13 @@ async function downloadReceiptImage() {
 }
 const shareXBtn = document.querySelector("#share-x-btn");
 if (shareXBtn) shareXBtn.addEventListener("click", async () => {
+  if (!requireReceipt()) return;
   const caption = shareState.live
-    ? "Every claim leaves a trail. I investigated a claim with Claimia and kept the receipt. Mixed overall, $0.09 evidence paid. https://claimia.vercel.app"
-    : "Every claim leaves a trail. I tried Claimia in mock preview and kept the receipt. Not enough evidence yet, no evidence bought. https://claimia.vercel.app";
+    ? `Every claim leaves a trail. I investigated a claim with Claimia and kept the receipt. ${shareState.verdict}, ${shareState.total} evidence paid. https://claimia.vercel.app`
+    : `Every claim leaves a trail. I ran a mock Claimia investigation and kept the receipt. ${shareState.verdict}, ${shareState.total} simulated, no real payment. https://claimia.vercel.app`;
   try { await downloadReceiptImage(); say("Image downloaded. Attach it to your post."); }
   catch { say("Image download failed. Opening X with caption."); }
   window.open(`https://x.com/intent/post?text=${encodeURIComponent(caption)}`, "_blank", "noopener");
 });
+
+initialiseReceipt();

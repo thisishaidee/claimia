@@ -316,14 +316,44 @@ checkbox.addEventListener("change", () => {
   confirmButton.disabled = !checkbox.checked;
 });
 
-confirmButton.addEventListener("click", () => {
+confirmButton.addEventListener("click", async () => {
   if (!checkbox.checked) return;
   checkbox.disabled = true;
   confirmButton.disabled = true;
-  confirmButton.querySelector("span").textContent = "Mock plan confirmed";
-  confirmStatus.textContent = "Mock plan confirmed. No evidence bought. No verdict yet.";
-  try { sessionStorage.setItem("claimiaMockConfirmed", "1"); } catch {}
+  confirmButton.querySelector("span").textContent = "Running mock investigation";
+  confirmStatus.textContent = "Running the mock investigation through the Claimia engine. No real payment will be made.";
   confirmStatus.hidden = false;
+  try {
+    const response = await fetch("/api/investigate", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        claim: investigation.claim,
+        budgetCents: investigation.budgetCents,
+        mode: "mock",
+      }),
+    });
+    const value = await response.json().catch(() => null);
+    if (!response.ok || !value || !value.receipt || value.receipt.mode !== "mock") {
+      throw new Error(value && value.error ? value.error : "The mock investigation could not be completed.");
+    }
+    sessionStorage.setItem("claimiaReceipt", JSON.stringify(value));
+    sessionStorage.setItem("claimiaMockConfirmed", "1");
+    if (investigation.sample) {
+      sessionStorage.setItem(
+        "claimiaInvestigation",
+        JSON.stringify({ claim: investigation.claim, budgetCents: investigation.budgetCents, mode: "mock" }),
+      );
+    }
+  } catch (error) {
+    checkbox.disabled = false;
+    confirmButton.disabled = false;
+    confirmButton.querySelector("span").textContent = "Confirm mock plan";
+    confirmStatus.textContent = `${error instanceof Error ? error.message : "The mock investigation failed."} Nothing was bought and no receipt was created.`;
+    return;
+  }
+  confirmButton.querySelector("span").textContent = "Mock investigation complete";
+  confirmStatus.textContent = "Mock investigation complete. Simulated purchases only. No real payment was made.";
   confirmLinks.hidden = false;
 
   const awaiting = document.querySelector("#tl-awaiting");
@@ -331,7 +361,7 @@ confirmButton.addEventListener("click", () => {
   awaiting.classList.add("done");
   awaiting.querySelector(".tl-dot").textContent = "✓";
   document.querySelector("#tl-awaiting-status").textContent = "Complete";
-  document.querySelector("#tl-awaiting-note").textContent = "Mock plan confirmed by you.";
+  document.querySelector("#tl-awaiting-note").textContent = "Mock investigation confirmed by you.";
   document.querySelector("#tl-purchasing-note").textContent =
-    "Mock only. Nothing was bought on this page.";
+    "Mock only. Simulated purchases are recorded on the receipt.";
 });

@@ -179,6 +179,8 @@ form.addEventListener("submit", (event) => {
     claimInput.focus();
     return;
   }
+  sessionStorage.removeItem("claimiaReceipt");
+  sessionStorage.removeItem("claimiaMockConfirmed");
   sessionStorage.setItem(
     "claimiaInvestigation",
     JSON.stringify({

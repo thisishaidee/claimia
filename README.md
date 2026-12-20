@@ -75,6 +75,14 @@ The receipt prints the settlement transaction hash for every purchase.
 Mock mode is the default. Live mode is always an explicit flag, never an
 accident of configuration.
 
+On the public website, confirming a mock investigation calls
+`POST /api/investigate`. That serverless route runs the same engine with
+`MockPaymentClient` and returns the generated `Receipt` object to the
+receipt page. It accepts only a claim, a budget and mock mode, holds no
+wallet, and rejects live mode and client supplied payment proof. Opening
+the receipt page without a completed investigation shows an empty state.
+The historical live proof receipt is a separate recorded receipt.
+
 Before signing, live mode asks the price without paying and verifies
 the network, the USDC asset, the receiving address and the exact
 amount against the catalog. If the terms differ, it refuses and no
@@ -213,6 +221,7 @@ src/receipt.ts   Terminal receipt and shareable HTML receipt.
 src/agent.ts     Vercel AI SDK tools and structured output.
 src/cli.ts       Demo, check and agent commands.
 src/fixtures.ts  Mock evidence shaped like the catalog examples.
+api/investigate.ts  Public mock investigation route returning a Receipt.
 ```
 
 ## Environment variables

@@ -21,10 +21,10 @@
 </a>
 <p class="rail-label">Investigation</p>
 <nav class="stages" aria-label="Investigation stages">
-<a class="stage done" href="/workspace.html"><span class="stage-num">01</span><span>Claim</span><span class="stage-state" aria-hidden="true">✓</span></a>
-<a class="stage done" href="/evidence.html"><span class="stage-num">02</span><span>Evidence</span><span class="stage-state" aria-hidden="true">✓</span></a>
-<a class="stage active" href="/results.html" aria-current="page"><span class="stage-num">03</span><span>Results</span><span class="stage-state" aria-hidden="true">●</span></a>
-<a class="stage" href="/receipt.html"><span class="stage-num">04</span><span>Receipt</span><span class="stage-state" aria-hidden="true">→</span></a>
+<a class="stage done" href="/workspace.html" aria-label="Claim"><span class="stage-dot" aria-hidden="true"></span><span>Claim</span><span class="stage-state" aria-hidden="true">✓</span></a>
+<a class="stage done" href="/evidence.html" aria-label="Evidence"><span class="stage-dot" aria-hidden="true"></span><span>Evidence</span><span class="stage-state" aria-hidden="true">✓</span></a>
+<a class="stage active" href="/results.html" aria-label="Results" aria-current="page"><span class="stage-dot" aria-hidden="true"></span><span>Results</span><span class="stage-state" aria-hidden="true">●</span></a>
+<a class="stage" href="/receipt.html" aria-label="Receipt"><span class="stage-dot" aria-hidden="true"></span><span>Receipt</span><span class="stage-state" aria-hidden="true">→</span></a>
 </nav>
 <div class="rail-foot">
 <p class="rail-trail" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></p>
@@ -60,17 +60,11 @@
 </section>
 
 <section class="stats" aria-label="Verdict summary">
-<div class="stats-live">
-<div class="stat"><span class="stat-label">Claim parts</span><strong>3</strong><span class="stat-sub">examined one by one</span></div>
-<div class="stat"><span class="stat-label">Mixed stamps</span><strong>2</strong><span class="stat-sub">partly leaning, not proven</span></div>
-<div class="stat"><span class="stat-label">Contradicted</span><strong>1</strong><span class="stat-sub">evidence goes the other way</span></div>
-<div class="stat"><span class="stat-label">Evidence paid</span><strong>$0.09</strong><span class="stat-sub">of a $0.10 budget</span></div>
-</div>
-<div class="stats-mock">
-<div class="stat"><span class="stat-label">Evidence paid</span><strong>$0.00</strong><span class="stat-sub">mock mode spends nothing</span></div>
-<div class="stat"><span class="stat-label">Parts examined</span><strong>0</strong><span class="stat-sub">planned is not examined</span></div>
-<div class="stat"><span class="stat-label">Confidence</span><strong>None</strong><span class="stat-sub">unavailable without evidence</span></div>
-<div class="stat"><span class="stat-label">Mode</span><strong>Mock</strong><span class="stat-sub">preview only</span></div>
+<div class="stats-grid" id="stats-grid">
+<div class="stat"><span class="stat-label">Claim parts</span><strong>0</strong><span class="stat-sub">nothing examined yet</span></div>
+<div class="stat"><span class="stat-label">Simulated evidence</span><strong>$0.00</strong><span class="stat-sub">no investigation has run</span></div>
+<div class="stat"><span class="stat-label">Not purchased</span><strong>0</strong><span class="stat-sub">nothing planned yet</span></div>
+<div class="stat"><span class="stat-label">Mode</span><strong>None</strong><span class="stat-sub">no run in this session</span></div>
 </div>
 </section>
 
@@ -138,7 +132,7 @@
 <p class="cta-copy" id="cta-copy"></p>
 </div>
 <div class="cta-actions">
-<a class="cta" href="/receipt.html"><span id="cta-label">View investigation receipt</span><span class="cta-arrow" aria-hidden="true">→</span></a>
+<a class="cta" id="cta-link" href="/workspace.html"><span id="cta-label">Start an investigation</span><span class="cta-arrow" aria-hidden="true">→</span></a>
 <div class="cta-links">
 <a href="/evidence.html">Back to evidence</a>
 <a href="/workspace.html">New investigation</a>
@@ -153,7 +147,7 @@
 <a href="/">Landing</a>
 <a href="/workspace.html">Workspace</a>
 <a href="/evidence.html">Evidence</a>
-<a href="/receipt.html">Live receipt</a>
+<a href="/live-receipt.html">Historical live proof</a>
 <a href="https://github.com/thisishaidee/claimia" target="_blank" rel="noopener">GitHub</a>
 </nav>
 </footer>

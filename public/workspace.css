@@ -73,9 +73,8 @@ h1{font:300 clamp(3.2rem,5.6vw,5.15rem)/1.02 var(--font);letter-spacing:-.05em;m
 .trail-note li{display:grid;grid-template-columns:40px 1fr;gap:18px;padding:15px 0;border-bottom:1px solid var(--rule);align-items:start}
 .trail-note li:last-child{border-bottom:0}
 .trail-note li>span{
-  position:relative;z-index:1;width:40px;height:40px;border:1px solid var(--green);border-radius:50%;
-  display:grid;place-items:center;background:#fff;color:var(--green);font-size:.8rem;font-weight:500;
-  box-shadow:0 6px 16px rgba(6,61,41,.1);
+  position:relative;z-index:1;width:13px;height:13px;margin:5px 0 0 14px;border-radius:50%;
+  background:var(--green);box-shadow:0 0 0 6px #e7f3ec;
 }
 .trail-note strong{font-weight:500;font-size:1.05rem}
 .trail-note p{color:var(--ink2)}

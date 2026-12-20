@@ -1,0 +1,143 @@
+{
+  "receiptId": "RCP 20261217 0E56",
+  "source": "historical-live-proof",
+  "receipt": {
+    "originalClaim": "Solana activity is collapsing, Bitcoin is already crashing, and a major event will shake the market this week.",
+    "createdAt": "2026-12-17T12:00:00.000Z",
+    "mode": "live",
+    "shoppingList": {
+      "items": [
+        {
+          "id": "network",
+          "title": "Solana network activity",
+          "url": "https://www.blockchainiq.co/api/x402/v1/network/solana-network",
+          "path": "/api/x402/v1/network/solana-network",
+          "priceCents": 3,
+          "reason": "Weekly activity metrics for the network claim: Solana activity is collapsing",
+          "servesClaims": [
+            "claim-1"
+          ]
+        },
+        {
+          "id": "brief",
+          "title": "Market brief",
+          "url": "https://www.blockchainiq.co/api/x402/v1/brief",
+          "path": "/api/x402/v1/brief",
+          "priceCents": 1,
+          "reason": "Price movement for the market claim: Bitcoin is already crashing",
+          "servesClaims": [
+            "claim-2"
+          ]
+        },
+        {
+          "id": "event-risk",
+          "title": "Event risk",
+          "url": "https://www.blockchainiq.co/api/x402/v1/event-risk?days=7&minImportance=2",
+          "path": "/api/x402/v1/event-risk?days=7&minImportance=2",
+          "priceCents": 5,
+          "reason": "Scheduled events for the next seven days, to test: a major event will shake the market this week",
+          "servesClaims": [
+            "claim-3"
+          ]
+        }
+      ],
+      "refusals": [],
+      "totalCents": 9,
+      "budgetCents": 10,
+      "withinBudget": true
+    },
+    "purchases": [
+      {
+        "evidenceId": "network",
+        "title": "Solana network activity",
+        "path": "/api/x402/v1/network/solana-network",
+        "priceCents": 3,
+        "mode": "live",
+        "transaction": "0x47e8db9b994cd16021bc3cbc4e7642c0d9cd03047b221014dc0f4ec9c23d0cf3",
+        "network": "Base",
+        "payer": "0x88CBEE464d3c77BCc8FF5Fa90d59756bCaC35002"
+      },
+      {
+        "evidenceId": "brief",
+        "title": "Market brief",
+        "path": "/api/x402/v1/brief",
+        "priceCents": 1,
+        "mode": "live",
+        "transaction": "0x0d816f0c134dff66ecb0c0a8b4e0e9810b50e3862e2887b111315cc78d02b04e",
+        "network": "Base",
+        "payer": "0x88CBEE464d3c77BCc8FF5Fa90d59756bCaC35002"
+      },
+      {
+        "evidenceId": "event-risk",
+        "title": "Event risk",
+        "path": "/api/x402/v1/event-risk?days=7&minImportance=2",
+        "priceCents": 5,
+        "mode": "live",
+        "transaction": "0x1b264894a7a147e84b2174a3e6d4c359ddae12928a98cbbacaf0eb6aaff7ca45",
+        "network": "Base",
+        "payer": "0x88CBEE464d3c77BCc8FF5Fa90d59756bCaC35002"
+      }
+    ],
+    "verdicts": [
+      {
+        "claim": {
+          "id": "claim-1",
+          "text": "Solana activity is collapsing",
+          "subject": "solana",
+          "direction": "down",
+          "negated": false,
+          "claimedPercent": null,
+          "family": "network activity",
+          "predictive": false,
+          "testability": "Weekly Solana activity metrics can be checked against the network activity evidence."
+        },
+        "stamp": "mixed",
+        "confidence": 60,
+        "explanation": "Transactions per week are down 19.9 percent, success rate is up 3.4 percent and block time is up 11.4 percent. A drift, not the collapse the wording claims.",
+        "evidenceTitles": [
+          "Solana network activity"
+        ]
+      },
+      {
+        "claim": {
+          "id": "claim-2",
+          "text": "Bitcoin is already crashing",
+          "subject": "bitcoin",
+          "direction": "down",
+          "negated": false,
+          "claimedPercent": null,
+          "family": "market movement",
+          "predictive": false,
+          "testability": "Bitcoin price movement over the last day and week can be checked against the market brief."
+        },
+        "stamp": "contradicted",
+        "confidence": 84,
+        "explanation": "Bitcoin is up 8.4 percent over the last day and down 2.7 percent over seven days. That move goes against the claim.",
+        "evidenceTitles": [
+          "Market brief"
+        ]
+      },
+      {
+        "claim": {
+          "id": "claim-3",
+          "text": "a major event will shake the market this week",
+          "subject": null,
+          "direction": "unknown",
+          "negated": false,
+          "claimedPercent": null,
+          "family": "scheduled events",
+          "predictive": false,
+          "testability": "Whether a major event is scheduled can be checked. What the market will do about it cannot be proven in advance."
+        },
+        "stamp": "mixed",
+        "confidence": 64,
+        "explanation": "The ECB rate decision on 17 Dec 2026 is confirmed at the highest importance level. Whether it shakes the market stays a prediction.",
+        "evidenceTitles": [
+          "Event risk"
+        ]
+      }
+    ],
+    "totalSpentCents": 9,
+    "budgetCents": 10
+  }
+}

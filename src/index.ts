@@ -16,6 +16,7 @@ export {
 } from "./policy.js";
 export {
   money,
+  receiptId,
   renderHtmlReceipt,
   renderShoppingList,
   renderTerminalReceipt,
