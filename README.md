@@ -28,6 +28,12 @@ npm run demo
 `npm ci` installs the exact versions in `package-lock.json`. If your
 npm is too old for `npm ci`, `npm install` works too.
 
+> **Judges, please note:** mock mode makes **no paid call** and moves
+> no money. It is a free preview only. To complete a paid Blockchain IQ
+> x402 call, you must run a live command below. The simplest paid path
+> is `npm run demo -- --live`. It needs only a dedicated wallet
+> environment variable and no model key.
+
 That runs the prepared demo claim in mock mode:
 
 > Solana activity is collapsing, Bitcoin is already crashing, and a
@@ -47,6 +53,9 @@ npm run check -- "Bitcoin will reach one million dollars next year"
 The second claim is a prediction. Watch Claimia refuse to buy.
 
 ## Live demo with real x402 payments
+
+**This is the simplest paid path for judges.** It needs the wallet
+environment variable only. It needs no model key.
 
 Live mode pays real USDC on Base to Blockchain IQ through the x402
 exact scheme. The demo evidence costs nine cents in total: one cent for
@@ -90,6 +99,20 @@ The agent path uses the Vercel AI SDK with evidence tools and structured
 output. The model plans and explains. It cannot widen the budget, the
 purchase limit or the evidence shelf, and it cannot override a stamp.
 Those rules live in the policy gate underneath the tools.
+
+Without `--live`, every agent command below runs in mock mode and makes
+no paid call. To make the agent path pay for evidence, set both the
+wallet key and one model key, then add `--live`:
+
+```bash
+export CLAIMIA_WALLET_PRIVATE_KEY="your dedicated wallet key"
+export GOOGLE_GENERATIVE_AI_API_KEY="your model key"
+npm run agent -- "Solana activity is collapsing and Bitcoin is crashing" --live
+```
+
+That combined command is the paid Vercel AI SDK path. Judges who only
+need the simplest paid call should use `npm run demo -- --live` above,
+which needs no model key.
 
 ```bash
 export AI_GATEWAY_API_KEY="your gateway key"
@@ -223,7 +246,10 @@ slot. The entry is a public repository with an MIT licence, this README,
 and a paid x402 integration. Judges can clone the repository, run
 `npm ci`, preview everything for free with `npm run demo`, then run
 `npm run demo -- --live` with a dedicated wallet to complete the paid
-calls and see the transaction hashes on the receipt.
+calls and see the transaction hashes on the receipt. Mock mode alone
+makes no paid call, so judges must use a live command for the paid
+call check. The paid agent alternative is
+`npm run agent -- "claim" --live` with both wallet and model keys set.
 
 Evidence by Blockchain IQ through x402. Market data and analysis, not
 investment advice. Claimia gives verdicts on claims, never trade
