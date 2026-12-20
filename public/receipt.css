@@ -86,6 +86,7 @@ a{color:inherit}
 .actions .secondary-action{background:transparent;color:#cdeedd;border:1px solid rgba(255,255,255,.35)}
 .actions button:disabled{opacity:.65;cursor:wait}
 .actions a{background:transparent;color:#eafff4;border:1px solid rgba(255,255,255,.45)}
+.action-note{text-align:center;color:#9fd8bd;font-size:13px;margin-top:14px}
 .action-status{text-align:center;color:#bfe8d4;font-size:14px;min-height:22px;margin-top:14px}
 @media(max-width:640px){
   .topbar{padding:16px}
@@ -114,7 +115,8 @@ a{color:inherit}
 @media print{
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body{background:#fff!important;min-height:auto}
-  .topbar,.actions,.action-status{display:none!important}
+  .topbar,.actions,.action-note{text-align:center;color:#9fd8bd;font-size:13px;margin-top:14px}
+.action-status{display:none!important}
   .stage{padding:0!important}
   .receipt{max-width:none;width:100%;box-shadow:none;border:1px solid #d8e6dd;border-radius:0}
   .receipt:before,.receipt:after{display:none}

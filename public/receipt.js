@@ -114,6 +114,7 @@ function renderEvidence(rows) {
 }
 
 let receiptText = "";
+let shareState = { live: true, claim: demoClaim, verdict: "Mixed overall", total: "$0.09" };
 
 function renderLive() {
   setText("#original-claim", `“${demoClaim}”`);
@@ -139,6 +140,7 @@ function renderLive() {
 }
 
 function renderMock(claim, budgetCents) {
+  shareState = { live: false, claim, verdict: "Not enough evidence", total: "$0.00" };
   setText("#receipt-no", "Mock preview");
   setText("#receipt-date", "No payment issued");
   const pill = document.querySelector("#mode-pill");
@@ -196,7 +198,7 @@ function receiptFileStem() {
 }
 
 document.querySelector("#download-btn").addEventListener("click", () => {
-  downloadBlob(receiptText, "text/plain;charset=utf-8", `${receiptFileStem()}.txt`, "Plain text receipt downloaded. For the designed receipt, use Download receipt.");
+  downloadBlob(receiptText, "text/plain;charset=utf-8", `${receiptFileStem()}.txt`, "Text receipt downloaded.");
 });
 
 async function copyDetails() {
@@ -290,10 +292,10 @@ const htmlBtn = document.querySelector("#download-html-btn");
 if (htmlBtn) htmlBtn.addEventListener("click", async () => {
   const filename = `${receiptFileStem()}.html`;
   htmlBtn.disabled = true;
-  say("Preparing your designed receipt.");
+  say("Preparing receipt.");
   try {
     const html = await buildDesignedReceiptHtml();
-    downloadBlob(html, "text/html;charset=utf-8", filename, `Designed receipt downloaded: ${filename}. Open it in a browser to see the full receipt.`);
+    downloadBlob(html, "text/html;charset=utf-8", filename, "Receipt downloaded.");
   } catch {
     say("The designed receipt could not be prepared. Use Print / PDF instead.");
   } finally {
@@ -302,3 +304,55 @@ if (htmlBtn) htmlBtn.addEventListener("click", async () => {
 });
 const printBtn = document.querySelector("#print-btn");
 if (printBtn) printBtn.addEventListener("click", () => { say("Opening print preview."); window.print(); });
+
+
+function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+  const words = text.split(/\s+/); let line = ""; let lines = 0;
+  for (const word of words) {
+    const test = line ? `${line} ${word}` : word;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      ctx.fillText(line, x, y + lines * lineHeight); lines++; line = word;
+      if (lines >= maxLines) return y + lines * lineHeight;
+    } else line = test;
+  }
+  if (line && lines < maxLines) { ctx.fillText(line, x, y + lines * lineHeight); lines++; }
+  return y + lines * lineHeight;
+}
+function drawLogo(ctx, x, y, scale) {
+  const dots = [[19.07,15.45,2.75,1],[23.63,12.74,2.67,1],[28.71,11.26,2.59,1],[34.01,11.10,2.50,1],[39.18,12.27,2.42,1],[43.89,14.69,2.34,1],[47.85,18.22,2.26,1],[50.79,22.63,2.18,0],[52.54,27.63,2.09,0],[52.98,32.92,2.01,0],[52.08,38.14,1.93,0],[49.91,42.97,1.85,0],[46.59,47.11,1.77,0],[42.34,50.28,1.68,0],[37.44,52.28,1.60,0],[32.18,53.00,1.52,0],[26.92,52.38,1.44,0],[21.98,50.46,1.36,0],[46.10,32.00,2.65,1]];
+  dots.forEach(([cx,cy,r,bright])=>{ctx.beginPath();ctx.arc(x+cx*scale,y+cy*scale,r*scale,0,Math.PI*2);ctx.fillStyle=bright?"#079669":"#063d29";ctx.fill();});
+}
+async function downloadReceiptImage() {
+  const canvas = document.createElement("canvas"); canvas.width = 1080; canvas.height = 1080;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#063d29"; ctx.fillRect(0,0,1080,1080);
+  ctx.fillStyle = "#fffdf4"; ctx.beginPath(); ctx.roundRect(70,70,940,940,28); ctx.fill();
+  drawLogo(ctx, 120, 110, 1.5);
+  ctx.fillStyle = "#063d29"; ctx.font = "500 44px Satoshi, Arial, sans-serif"; ctx.fillText("Claimia", 235, 175);
+  ctx.font = "500 24px Satoshi, Arial, sans-serif"; ctx.fillStyle = "#079669"; ctx.fillText("EVIDENCE RECEIPT", 120, 285);
+  ctx.fillStyle = "#063d29"; ctx.font = "300 52px Satoshi, Arial, sans-serif";
+  let y = wrapCanvasText(ctx, `“${shareState.claim}”`, 120, 365, 840, 64, 4);
+  ctx.strokeStyle = "#d8e8dc"; ctx.beginPath(); ctx.moveTo(120,y+25); ctx.lineTo(960,y+25); ctx.stroke();
+  ctx.font = "500 26px Satoshi, Arial, sans-serif"; ctx.fillStyle = "#079669"; ctx.fillText("FINAL VERDICT", 120, y+95);
+  ctx.font = "300 76px Satoshi, Arial, sans-serif"; ctx.fillStyle = "#063d29"; ctx.fillText(shareState.verdict + ".", 120, y+180);
+  ctx.font = "400 34px Satoshi, Arial, sans-serif";
+  ctx.fillText(shareState.live ? `${shareState.total} evidence paid` : "Mock preview. No evidence bought.", 120, y+245);
+  ctx.font = "500 30px Satoshi, Arial, sans-serif"; ctx.fillStyle = "#079669";
+  ctx.fillText("Every claim leaves a trail.", 120, 930);
+  ctx.font = "400 26px Satoshi, Arial, sans-serif"; ctx.fillStyle = "#52705f"; ctx.fillText("claimia.vercel.app", 120, 972);
+  const blob = await new Promise((resolve)=>canvas.toBlob(resolve,"image/png"));
+  if (!blob) throw new Error("Image failed");
+  const url = URL.createObjectURL(blob); const link = document.createElement("a");
+  link.href = url; link.download = "Claimia-Evidence-Receipt.png";
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+const shareXBtn = document.querySelector("#share-x-btn");
+if (shareXBtn) shareXBtn.addEventListener("click", async () => {
+  const caption = shareState.live
+    ? "Every claim leaves a trail. I investigated a claim with Claimia and kept the receipt. Mixed overall, $0.09 evidence paid. https://claimia.vercel.app"
+    : "Every claim leaves a trail. I tried Claimia in mock preview and kept the receipt. Not enough evidence yet, no evidence bought. https://claimia.vercel.app";
+  try { await downloadReceiptImage(); say("Image downloaded. Attach it to your post."); }
+  catch { say("Image download failed. Opening X with caption."); }
+  window.open(`https://x.com/intent/post?text=${encodeURIComponent(caption)}`, "_blank", "noopener");
+});
