@@ -1,21 +1,20 @@
 /*
   Results page data rule.
 
-  This page renders only the Receipt object produced by the investigation
-  engine, from the same sessionStorage claimiaReceipt envelope the receipt
-  page uses. That envelope is written after POST /api/investigate runs
-  runClaimia on the server with MockPaymentClient. If confirmation exists
-  but no receipt is stored yet, this page requests the mock investigation
-  once and stores the returned envelope, exactly like the receipt page.
+  This page renders only a fresh Receipt object produced by the
+  investigation engine. Every render, including refresh, reruns
+  POST /api/investigate with the confirmed claim and budget. Browser
+  storage holds no receipt contents, only that investigation reference.
 
   There is no claim splitting, evidence routing, verdict or payment logic
-  in this file, and no hardcoded live or mock findings. Client stored data
-  is accepted only for mock receipts with no transaction and no payer, so
-  browser storage can never present a fabricated live payment as proof.
+  in this file, and no hardcoded live or mock findings. Legacy stored
+  receipt contents are cleared and never rendered, so tampering with a
+  verdict, price, total or transaction reference cannot create proof.
   The historical live proof stays on its own separate labelled page.
 */
 
-const RECEIPT_STORAGE_KEY = "claimiaReceipt";
+const LEGACY_RECEIPT_STORAGE_KEY = "claimiaReceipt";
+const RECEIPT_REFERENCE_STORAGE_KEY = "claimiaReceiptReference";
 const INVESTIGATION_STORAGE_KEY = "claimiaInvestigation";
 const CONFIRMED_STORAGE_KEY = "claimiaMockConfirmed";
 const STAMPS = new Set(["supported", "contradicted", "mixed", "not enough evidence"]);
@@ -65,10 +64,9 @@ function prettyDate(iso) {
 }
 
 /*
-  Structural validation before rendering, mirroring the receipt page.
-  Totals must agree with the purchases, the shopping list must agree with
-  its items, and only a mock receipt with no transaction and no payer is
-  accepted from browser storage or the mock API.
+  Structural validation of the fresh mock API response before rendering,
+  mirroring the receipt page. Totals must agree with purchases and only
+  a mock receipt with no transaction and no payer is accepted.
 */
 function validateReceipt(value) {
   if (!isRecord(value)) return null;
@@ -148,27 +146,21 @@ function receiptMatchesInvestigation(envelope, investigation) {
     envelope.receiptId === expectedReceiptId(envelope.receipt);
 }
 
+function storeReceiptReference(envelope, investigation) {
+  try {
+    sessionStorage.setItem(RECEIPT_REFERENCE_STORAGE_KEY, JSON.stringify({
+      receiptId: envelope.receiptId,
+      claim: investigation.claim,
+      budgetCents: investigation.budgetCents,
+      mode: "mock",
+    }));
+  } catch { /* The reference is a hint only; server data is authoritative. */ }
+}
+
 function clearStoredReceipt() {
-  try { sessionStorage.removeItem(RECEIPT_STORAGE_KEY); } catch { /* Storage unavailable. */ }
+  try { sessionStorage.removeItem(LEGACY_RECEIPT_STORAGE_KEY); } catch { /* Storage unavailable. */ }
 }
 
-function readStoredReceipt() {
-  try {
-    const raw = sessionStorage.getItem(RECEIPT_STORAGE_KEY);
-    if (!raw) return null;
-    return validateEnvelope(JSON.parse(raw));
-  } catch {
-    return null;
-  }
-}
-
-function storeReceipt(envelope) {
-  try {
-    sessionStorage.setItem(RECEIPT_STORAGE_KEY, JSON.stringify(envelope));
-  } catch {
-    /* Refresh may lose the receipt if storage is unavailable. */
-  }
-}
 
 function readInvestigation() {
   try {
@@ -552,18 +544,13 @@ async function initialiseResults() {
   renderEmpty("Loading the results for this session.");
   try {
     const investigation = readInvestigation();
-    const stored = readStoredReceipt();
-    if (stored && receiptMatchesInvestigation(stored, investigation)) {
-      renderResults(stored);
-      return;
-    }
-    if (stored) clearStoredReceipt();
+    clearStoredReceipt();
     if (!investigation) {
       renderEmpty();
       return;
     }
     const envelope = await requestMockReceipt(investigation);
-    storeReceipt(envelope);
+    storeReceiptReference(envelope, investigation);
     renderResults(envelope);
   } catch (error) {
     renderEmpty(

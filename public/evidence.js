@@ -320,7 +320,16 @@ confirmButton.addEventListener("click", async () => {
       "claimiaInvestigation",
       JSON.stringify({ claim: investigation.claim, budgetCents: investigation.budgetCents, mode: "mock" }),
     );
-    sessionStorage.setItem("claimiaReceipt", JSON.stringify(value));
+    sessionStorage.removeItem("claimiaReceipt");
+    sessionStorage.setItem(
+      "claimiaReceiptReference",
+      JSON.stringify({
+        receiptId: value.receiptId,
+        claim: investigation.claim,
+        budgetCents: investigation.budgetCents,
+        mode: "mock",
+      }),
+    );
     sessionStorage.setItem("claimiaMockConfirmed", "1");
   } catch (error) {
     checkbox.disabled = false;

@@ -2,19 +2,23 @@
   Receipt page data rule.
 
   This page renders only a Receipt object produced by the investigation
-  engine. A mock receipt reaches it from POST /api/investigate, which runs
-  runClaimia on the server with MockPaymentClient, and is kept in
-  sessionStorage so refresh keeps the same receipt. The separate
+  engine. Every mock receipt render, including refresh, reruns
+  POST /api/investigate, which runs runClaimia on the server with
+  MockPaymentClient. Browser storage holds only the confirmed claim,
+  budget and a non authoritative receipt reference, never receipt
+  contents. The separate
   historical live proof page loads its recorded Receipt object from
   /live-proof-receipt.json.
 
   There is no claim splitting, evidence routing, verdict or payment logic
-  in this file. Client stored data is accepted only for mock receipts with
-  no transaction and no payer, so browser storage can never be used to
-  present a fabricated live payment as proof.
+  in this file. Stored receipt contents are never trusted or rendered:
+  any legacy claimiaReceipt value is cleared, and tampered verdicts,
+  prices, totals or transaction references cannot become authentic by
+  keeping a receipt ID. Only a fresh server response is rendered.
 */
 
-const RECEIPT_STORAGE_KEY = "claimiaReceipt";
+const LEGACY_RECEIPT_STORAGE_KEY = "claimiaReceipt";
+const RECEIPT_REFERENCE_STORAGE_KEY = "claimiaReceiptReference";
 const INVESTIGATION_STORAGE_KEY = "claimiaInvestigation";
 const CONFIRMED_STORAGE_KEY = "claimiaMockConfirmed";
 const STAMPS = new Set(["supported", "contradicted", "mixed", "not enough evidence"]);
@@ -76,11 +80,11 @@ function prettyDate(iso) {
 }
 
 /*
-  Structural validation before rendering. Totals must agree with the
-  purchases, the shopping list must agree with its items, and a mock
-  receipt must carry no transaction or payer. A live receipt is accepted
-  only from the server recorded historical proof file, never from
-  browser storage.
+  Structural validation of the fresh server response before rendering.
+  Totals must agree with purchases, the shopping list must agree with
+  its items, and a mock receipt must carry no transaction or payer. A
+  live receipt is accepted only from the server recorded historical
+  proof file, never from browser storage.
 */
 function validateReceipt(value, { allowLive = false } = {}) {
   if (!isRecord(value)) return null;
@@ -169,29 +173,21 @@ function receiptMatchesInvestigation(envelope, investigation) {
     envelope.receiptId === expectedReceiptId(envelope.receipt);
 }
 
+function storeReceiptReference(envelope, investigation) {
+  try {
+    sessionStorage.setItem(RECEIPT_REFERENCE_STORAGE_KEY, JSON.stringify({
+      receiptId: envelope.receiptId,
+      claim: investigation.claim,
+      budgetCents: investigation.budgetCents,
+      mode: "mock",
+    }));
+  } catch { /* The reference is a hint only; server data is authoritative. */ }
+}
+
 function clearStoredReceipt() {
-  try { sessionStorage.removeItem(RECEIPT_STORAGE_KEY); } catch { /* Storage unavailable. */ }
+  try { sessionStorage.removeItem(LEGACY_RECEIPT_STORAGE_KEY); } catch { /* Storage unavailable. */ }
 }
 
-function readStoredReceipt() {
-  try {
-    const raw = sessionStorage.getItem(RECEIPT_STORAGE_KEY);
-    if (!raw) return null;
-    const envelope = validateEnvelope(JSON.parse(raw), { allowLive: false });
-    if (!envelope || envelope.receipt.mode !== "mock") return null;
-    return envelope;
-  } catch {
-    return null;
-  }
-}
-
-function storeReceipt(envelope) {
-  try {
-    sessionStorage.setItem(RECEIPT_STORAGE_KEY, JSON.stringify(envelope));
-  } catch {
-    /* Refresh may lose the receipt if storage is unavailable. */
-  }
-}
 
 function readInvestigation() {
   try {
@@ -562,18 +558,13 @@ async function initialiseReceipt() {
       return;
     }
     const investigation = readInvestigation();
-    const stored = readStoredReceipt();
-    if (stored && receiptMatchesInvestigation(stored, investigation)) {
-      renderReceipt(stored);
-      return;
-    }
-    if (stored) clearStoredReceipt();
+    clearStoredReceipt();
     if (!investigation) {
       renderEmpty();
       return;
     }
     const envelope = await requestMockReceipt(investigation);
-    storeReceipt(envelope);
+    storeReceiptReference(envelope, investigation);
     renderReceipt(envelope);
   } catch (error) {
     renderEmpty(

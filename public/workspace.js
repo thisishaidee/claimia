@@ -161,6 +161,7 @@ form.addEventListener("submit", (event) => {
     return;
   }
   sessionStorage.removeItem("claimiaReceipt");
+  sessionStorage.removeItem("claimiaReceiptReference");
   sessionStorage.removeItem("claimiaMockConfirmed");
   sessionStorage.setItem(
     "claimiaInvestigation",
