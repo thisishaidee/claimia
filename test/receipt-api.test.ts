@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import handler, {
+import {
+  GET,
+  POST,
   parseInvestigationRequest,
   runMockInvestigation,
 } from "../api/investigate.js";
@@ -63,10 +65,10 @@ describe("public mock investigation API", () => {
   });
 
   it("serves POST only and returns JSON receipts", async () => {
-    const get = await handler(new Request("https://claimia.test/api/investigate"));
+    const get = await GET();
     expect(get.status).toBe(405);
 
-    const post = await handler(
+    const post = await POST(
       new Request("https://claimia.test/api/investigate", {
         method: "POST",
         headers: { "content-type": "application/json" },

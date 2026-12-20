@@ -91,10 +91,11 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
-export default async function handler(request: Request): Promise<Response> {
-  if (request.method !== "POST") {
-    return json({ error: "Use POST to run a mock investigation." }, 405);
-  }
+export async function GET(): Promise<Response> {
+  return json({ error: "Use POST to run a mock investigation." }, 405);
+}
+
+export async function POST(request: Request): Promise<Response> {
   let value: unknown;
   try {
     value = await request.json();
