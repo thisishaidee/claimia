@@ -187,14 +187,16 @@ else renderMock(session.claim, session.budgetCents);
 const status = document.querySelector("#action-status");
 function say(text) { status.textContent = text; }
 
+function receiptFileStem() {
+  const receiptNo = document.querySelector("#receipt-no")?.textContent.trim() || "";
+  if (receiptNo === "CLM 20261217 001") return "Claimia-Evidence-Receipt-CLM-20261217-001";
+  if (/mock/i.test(receiptNo)) return "Claimia-Evidence-Receipt-Mock-Preview";
+  const slug = receiptNo.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
+  return slug ? `Claimia-Evidence-Receipt-${slug}` : "Claimia-Evidence-Receipt";
+}
+
 document.querySelector("#download-btn").addEventListener("click", () => {
-  const blob = new Blob([receiptText], { type: "text/plain;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url; link.download = "claimia-evidence-receipt.txt";
-  document.body.append(link); link.click(); link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  say("Receipt downloaded.");
+  downloadBlob(receiptText, "text/plain;charset=utf-8", `${receiptFileStem()}.txt`, "Plain text receipt downloaded. For the designed receipt, use Download receipt.");
 });
 
 async function copyDetails() {
@@ -212,3 +214,91 @@ document.querySelector("#share-btn").addEventListener("click", async () => {
     say("Sharing is not available here, so the details were copied instead.");
   }
 });
+
+function downloadBlob(content, type, filename, message) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url; link.download = filename;
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  say(message);
+}
+async function fetchText(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Could not load ${url}`);
+  return response.text();
+}
+
+function loadedReceiptCss() {
+  const rules = [];
+  for (const sheet of document.styleSheets) {
+    try {
+      for (const rule of sheet.cssRules) rules.push(rule.cssText);
+    } catch { /* Cross origin font sheet: the Satoshi link is kept separately. */ }
+  }
+  return rules.join("\n");
+}
+
+const fallbackLogoSvg = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" role=\"img\" aria-label=\"Claimia clean arc logo\"><circle cx=\"19.07\" cy=\"15.45\" r=\"2.75\" fill=\"#079669\"/><circle cx=\"23.63\" cy=\"12.74\" r=\"2.67\" fill=\"#079669\"/><circle cx=\"28.71\" cy=\"11.26\" r=\"2.59\" fill=\"#079669\"/><circle cx=\"34.01\" cy=\"11.10\" r=\"2.50\" fill=\"#079669\"/><circle cx=\"39.18\" cy=\"12.27\" r=\"2.42\" fill=\"#079669\"/><circle cx=\"43.89\" cy=\"14.69\" r=\"2.34\" fill=\"#079669\"/><circle cx=\"47.85\" cy=\"18.22\" r=\"2.26\" fill=\"#079669\"/><circle cx=\"50.79\" cy=\"22.63\" r=\"2.18\" fill=\"#063d29\"/><circle cx=\"52.54\" cy=\"27.63\" r=\"2.09\" fill=\"#063d29\"/><circle cx=\"52.98\" cy=\"32.92\" r=\"2.01\" fill=\"#063d29\"/><circle cx=\"52.08\" cy=\"38.14\" r=\"1.93\" fill=\"#063d29\"/><circle cx=\"49.91\" cy=\"42.97\" r=\"1.85\" fill=\"#063d29\"/><circle cx=\"46.59\" cy=\"47.11\" r=\"1.77\" fill=\"#063d29\"/><circle cx=\"42.34\" cy=\"50.28\" r=\"1.68\" fill=\"#063d29\"/><circle cx=\"37.44\" cy=\"52.28\" r=\"1.60\" fill=\"#063d29\"/><circle cx=\"32.18\" cy=\"53.00\" r=\"1.52\" fill=\"#063d29\"/><circle cx=\"26.92\" cy=\"52.38\" r=\"1.44\" fill=\"#063d29\"/><circle cx=\"21.98\" cy=\"50.46\" r=\"1.36\" fill=\"#063d29\"/><circle cx=\"46.10\" cy=\"32.00\" r=\"2.65\" fill=\"#079669\"/></svg>";
+
+async function buildDesignedReceiptHtml() {
+  const [cssResult, logoResult] = await Promise.allSettled([
+    fetchText("/receipt.css"),
+    fetchText("/claimia-logo.svg"),
+  ]);
+  const css = (cssResult.status === "fulfilled" ? cssResult.value : loadedReceiptCss())
+    .replace(/<\/style/gi, "<\\/style");
+  if (!css.trim()) throw new Error("Receipt styles could not be loaded.");
+
+  const receipt = document.querySelector("#receipt-doc").cloneNode(true);
+  const logoSvg = logoResult.status === "fulfilled" ? logoResult.value : fallbackLogoSvg;
+  const logoDataUri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(logoSvg)}`;
+  receipt.querySelectorAll("img.mark").forEach((img) => { img.src = logoDataUri; });
+  const stageLine = document.querySelector(".stage-line")?.textContent.trim()
+    || "From a statement to the evidence behind it. Every step accounted for.";
+  const receiptNo = document.querySelector("#receipt-no")?.textContent.trim() || "Evidence receipt";
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claimia Evidence Receipt ${receiptNo}</title>
+<meta name="description" content="The Claimia evidence receipt. Every claim leaves a trail.">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500&amp;display=swap" rel="stylesheet">
+<style>
+${css}
+body{padding:28px 0 48px}
+.stage{padding-top:6px}
+@media(max-width:640px){body{padding:14px 0 32px}}
+</style>
+</head>
+<body>
+<main class="stage">
+  <p class="stage-line">${stageLine}</p>
+  ${receipt.outerHTML}
+</main>
+</body>
+</html>
+`;
+}
+
+const htmlBtn = document.querySelector("#download-html-btn");
+if (htmlBtn) htmlBtn.addEventListener("click", async () => {
+  const filename = `${receiptFileStem()}.html`;
+  htmlBtn.disabled = true;
+  say("Preparing your designed receipt.");
+  try {
+    const html = await buildDesignedReceiptHtml();
+    downloadBlob(html, "text/html;charset=utf-8", filename, `Designed receipt downloaded: ${filename}. Open it in a browser to see the full receipt.`);
+  } catch {
+    say("The designed receipt could not be prepared. Use Print / PDF instead.");
+  } finally {
+    htmlBtn.disabled = false;
+  }
+});
+const printBtn = document.querySelector("#print-btn");
+if (printBtn) printBtn.addEventListener("click", () => { say("Opening print preview."); window.print(); });
