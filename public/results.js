@@ -242,6 +242,21 @@ function renderStats(cards) {
   });
 }
 
+const EVIDENCE_CATEGORY = {
+  brief: "Market movement",
+  network: "Network activity",
+  "event-risk": "Scheduled events",
+  stablecoins: "Stablecoin control information",
+  "stablecoin-events": "Blacklist and freeze history",
+  research: "Coin research",
+};
+const VERDICT_MEANING = {
+  supported: "Why: the examined evidence supports this part as worded. Limit: it does not prove anything beyond the evidence shown.",
+  contradicted: "Why: the examined evidence goes against this part as worded. Limit: a differently worded claim could need different evidence.",
+  mixed: "Why: the evidence fits only part of this claim, points in different directions, or leaves a prediction unresolved. Limit: Claimia does not turn that uncertainty into a clear yes or no.",
+  "not enough evidence": "Why: the approved evidence available does not settle this part. Limit: Claimia will not guess, and missing evidence is not proof either way.",
+};
+
 function renderFindings(receipt) {
   const list = document.querySelector("#findings-list");
   list.replaceChildren();
@@ -251,9 +266,10 @@ function renderFindings(receipt) {
     const body = element("div");
     body.append(element("h3", "", verdict.claim.text));
     body.append(element("p", "why", verdict.explanation));
+    body.append(element("p", "verdict-meaning", VERDICT_MEANING[verdict.stamp]));
     const conf = element("div", "conf");
     const label = element("p", "conf-label");
-    label.append(element("span", "", "Confidence"), element("strong", "", `${verdict.confidence} of 100`));
+    label.append(element("span", "", "Confidence guide, not a guarantee of truth"), element("strong", "", `${verdict.confidence} of 100`));
     const bar = element("div", "conf-bar");
     const fill = element("span", STAMP_CLASS[verdict.stamp]);
     fill.style.width = `${verdict.confidence}%`;
@@ -274,16 +290,43 @@ function renderFindings(receipt) {
 
 function ledgerRows(receipt) {
   const rows = [];
+  const relationFor = (claimIds) => {
+    const related = receipt.verdicts.filter((verdict) => claimIds.includes(verdict.claim.id));
+    if (!related.length) return "Context for this investigation";
+    const stamps = [...new Set(related.map((verdict) => verdict.stamp))];
+    if (stamps.length === 1 && stamps[0] === "supported") return "Supports the related claim part";
+    if (stamps.length === 1 && stamps[0] === "contradicted") return "Contradicts the related claim part";
+    if (stamps.length === 1 && stamps[0] === "not enough evidence") return "Missing or insufficient evidence for the related claim part";
+    return "Context: the related verdict is mixed or differs by claim part";
+  };
+  const subjectsFor = (claimIds) => {
+    const subjects = receipt.verdicts
+      .filter((verdict) => claimIds.includes(verdict.claim.id))
+      .map((verdict) => verdict.claim.subject)
+      .filter(Boolean);
+    return subjects.length ? [...new Set(subjects)].join(", ") : null;
+  };
+  const findingFor = (claimIds) => receipt.verdicts
+    .filter((verdict) => claimIds.includes(verdict.claim.id))
+    .map((verdict) => verdict.explanation)
+    .join(" ");
   for (const item of receipt.shoppingList.items) {
     const purchase = receipt.purchases.find(
       (candidate) => candidate.evidenceId === item.id && candidate.path === item.path,
     );
     rows.push({
+      category: EVIDENCE_CATEGORY[item.id] || "Approved evidence",
       title: item.title,
       purpose: item.reason,
-      provider: item.path,
+      finding: findingFor(item.servesClaims),
+      relation: relationFor(item.servesClaims),
+      subject: subjectsFor(item.servesClaims),
+      provider: "Blockchain IQ approved catalog",
+      sourcePath: item.path,
+      investigatedAt: receipt.createdAt,
       part: claimNumbers(receipt, item.servesClaims),
       price: money(item.priceCents),
+      priceLabel: purchase ? "Simulated price" : "Planned price, not purchased",
       status: purchase ? "Simulated purchase" : "Not purchased",
       pillCls: purchase ? "mock" : "planned",
       simulated: Boolean(purchase),
@@ -295,11 +338,18 @@ function ledgerRows(receipt) {
     );
     if (!planned) {
       rows.push({
+        category: EVIDENCE_CATEGORY[purchase.evidenceId] || "Approved evidence",
         title: purchase.title,
         purpose: "Purchased evidence recorded by the engine.",
-        provider: purchase.path,
+        finding: "",
+        relation: "Context for this investigation",
+        subject: null,
+        provider: "Blockchain IQ approved catalog",
+        sourcePath: purchase.path,
+        investigatedAt: receipt.createdAt,
         part: "For this claim",
         price: money(purchase.priceCents),
+        priceLabel: "Simulated price",
         status: "Simulated purchase",
         pillCls: "mock",
         simulated: true,
@@ -308,11 +358,18 @@ function ledgerRows(receipt) {
   }
   for (const refusal of receipt.shoppingList.refusals) {
     rows.push({
-      title: "Refused to buy",
+      category: refusal.evidenceTitle ? "Approved evidence held back" : "Missing or unavailable evidence",
+      title: refusal.evidenceTitle || "No evidence purchase",
       purpose: refusal.reason,
-      provider: "No evidence purchase",
+      finding: "No evidence finding was returned for this part.",
+      relation: "Missing or unavailable evidence",
+      subject: refusal.claimIds ? subjectsFor(refusal.claimIds) : null,
+      provider: refusal.evidenceTitle ? "Blockchain IQ approved catalog" : "No approved source selected",
+      sourcePath: null,
+      investigatedAt: receipt.createdAt,
       part: refusal.text,
       price: money(0),
+      priceLabel: "Nothing purchased",
       status: "Refused",
       pillCls: "refused",
       simulated: false,
@@ -347,10 +404,18 @@ function renderEvidence(receipt) {
     rows.forEach((row) => {
       const item = element("article", "ev-row");
       const main = element("div", "ev-main");
+      main.append(element("p", "ev-category", row.category));
       main.append(element("h3", "", row.title));
       main.append(element("p", "ev-purpose", row.purpose));
+      if (row.finding) main.append(element("p", "ev-finding", `Finding: ${row.finding}`));
+      main.append(element("p", "ev-relation", row.relation));
       const meta = element("p", "ev-meta");
-      meta.append(element("span", "", row.provider), element("span", "", row.part));
+      meta.append(element("span", "", `Source: ${row.provider}`));
+      if (row.sourcePath) meta.append(element("span", "", `Catalog path: ${row.sourcePath}`));
+      if (row.subject) meta.append(element("span", "", `Asset or network: ${row.subject}`));
+      meta.append(element("span", "", `Investigation date: ${prettyDate(row.investigatedAt)}`));
+      meta.append(element("span", "", row.part));
+      meta.append(element("span", "", `${row.priceLabel}: ${row.price}`));
       if (row.simulated) {
         meta.append(element("span", "", "Simulated payment. No transaction exists."));
       }
@@ -426,7 +491,7 @@ function renderResults(envelope) {
   setText("#overall-why", overall.why);
   setText(
     "#overall-note",
-    "Mock mode. Confidence comes from the engine verdicts on simulated evidence. It is not a promise about what happens next.",
+    "Mock mode. Confidence is a guide to evidence strength, not a guarantee of truth and not a promise about what happens next.",
   );
   const stamp = document.querySelector("#overall-stamp");
   stamp.textContent = STAMP_LABEL[overall.stamp];
@@ -439,10 +504,10 @@ function renderResults(envelope) {
     ["Mode", "Mock", "simulated, nothing paid"],
   ]);
 
-  setText("#findings-note", "Mock investigation. Each stamp names the simulated evidence behind it.");
+  setText("#findings-note", "Mock investigation. Each verdict explains why it was reached, its limit, and the simulated evidence behind it.");
   renderFindings(receipt);
 
-  setText("#evidence-note", "Simulated purchases only. No money moved and no transaction exists.");
+  setText("#evidence-note", "Evidence is shown with its category, finding, source, relation to the claim and simulated price. No money moved and no transaction exists.");
   renderEvidence(receipt);
 
   setText("#summary-stamp", "Mock only");
@@ -468,6 +533,7 @@ function renderResults(envelope) {
 
   renderLimits([
     "Mock mode simulates purchases with fixture evidence. No real payment was made and no real blockchain transaction occurred.",
+    "Confidence is not a guarantee of truth. Missing, mixed or unsupported evidence stays visible instead of being guessed.",
     "The public site holds no wallet. Never enter a private key here.",
     "Live paid runs happen from the repository with a dedicated wallet. The historical live proof is kept separate and labelled.",
   ]);

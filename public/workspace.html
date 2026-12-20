@@ -22,8 +22,8 @@
 <div class="desk">
 <section class="intro" aria-labelledby="page-title">
 <p class="eyebrow"><span aria-hidden="true">●</span> Every claim leaves a trail</p>
-<h1 id="page-title">What would you like to <span class="accent">investigate?</span></h1>
-<p class="support">Start with a claim. Claimia will break it into testable parts and identify the evidence needed to examine it.</p>
+<h1 id="page-title">What do you want to <span class="accent">check?</span></h1>
+<p class="support">Paste a crypto claim. Claimia checks the evidence and shows you what it supports.</p>
 <div class="intro-stats" aria-label="Investigation limits">
 <div><strong>3</strong><span>purchases at most</span></div>
 <div><strong>$1.00</strong><span>hard budget cap</span></div>
@@ -35,16 +35,16 @@
 <div class="sheet-top">
 <div>
 <p class="sheet-kicker">Investigation sheet</p>
-<p class="sheet-meta">Approved evidence shelf</p>
+<p class="sheet-meta">Approved evidence catalog</p>
 </div>
 <p class="mock-stamp">Mock preview</p>
 </div>
 
 <div class="paper">
-<div class="paper-head"><label for="claim">The statement</label><p id="claim-count" aria-live="polite">0 of 600</p></div>
-<textarea id="claim" name="claim" rows="5" maxlength="600" placeholder="Enter a claim you would like to investigate…" aria-describedby="claim-hint claim-error claim-count"></textarea>
+<div class="paper-head"><label for="claim">Paste the claim</label><p id="claim-count" aria-live="polite">0 of 600</p></div>
+<textarea id="claim" name="claim" rows="5" maxlength="600" placeholder="Solana network activity increased significantly this week." aria-describedby="claim-hint claim-error claim-count"></textarea>
 <div class="input-meta">
-<p id="claim-hint">Be specific. Clear statements make better investigations.</p>
+<p id="claim-hint">Paste a statement from an X post, article, project announcement, or another source. You supply the claim: Claimia does not automatically import or read the original post.</p>
 <p class="paper-mark" aria-hidden="true">Claimia follows it</p>
 </div>
 </div>
@@ -52,7 +52,7 @@
 
 <fieldset class="examples">
 <legend>Start from an example</legend>
-<p class="helper">Sample inputs only. They are not conclusions.</p>
+<p class="helper">Example: Solana network activity increased significantly this week. Examples are inputs only, not conclusions.</p>
 <div class="example-list">
 <button type="button" class="example" data-example="Solana activity is collapsing, Bitcoin is already crashing, and a major event will shake the market this week."><span class="example-num">01</span><span class="example-text">Solana activity is collapsing, Bitcoin is already crashing, and a major event will shake the market this week.</span><span class="example-arrow" aria-hidden="true">→</span></button>
 <button type="button" class="example" data-example="Ethereum activity is rising this week."><span class="example-num">02</span><span class="example-text">Ethereum activity is rising this week.</span><span class="example-arrow" aria-hidden="true">→</span></button>
@@ -91,7 +91,8 @@
 <ol>
 <li><span aria-hidden="true"></span><div><strong>Claim</strong><p>One statement worth examining.</p></div></li>
 <li><span aria-hidden="true"></span><div><strong>Breakdown</strong><p>Smaller parts that can be tested.</p></div></li>
-<li><span aria-hidden="true"></span><div><strong>Evidence plan</strong><p>Named sources and prices before payment.</p></div></li>
+<li><span aria-hidden="true"></span><div><strong>Evidence plan</strong><p>Approved catalog items, prices and estimated total before approval. Categories include market movement, network activity, scheduled events, stablecoin control, blacklist and freeze history, and coin research.</p></div></li>
+<li><span aria-hidden="true"></span><div><strong>Results and receipt</strong><p>Read the evidence and verdicts, then keep the receipt. Unsupported parts are named clearly.</p></div></li>
 <li><span aria-hidden="true"></span><div><strong>Receipt</strong><p>Every purchase and refusal recorded.</p></div></li>
 </ol>
 <p class="note">The public workspace previews the plan. Paid evidence runs stay in the repository with a dedicated wallet.</p>
@@ -109,7 +110,7 @@
 <div><p class="label">Planned evidence total</p><p class="total" id="plan-total">$0.00</p></div>
 <p id="plan-budget"></p>
 </div>
-<p class="plan-safety">No evidence bought. No verdict fabricated. Prices come from the approved Blockchain IQ evidence shelf.</p>
+<p class="plan-safety">No evidence bought. No verdict fabricated. Prices come from the approved Blockchain IQ evidence catalog. If a part is unsupported by available evidence, Claimia will say so and will not guess.</p>
 <div class="plan-links"><a class="ghost" href="/live-receipt.html">Open the live receipt</a><a class="ghost" href="https://github.com/thisishaidee/claimia" target="_blank" rel="noopener">Run paid evidence from GitHub</a></div>
 </section>
 </main>

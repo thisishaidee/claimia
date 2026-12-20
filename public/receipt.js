@@ -720,7 +720,7 @@ function drawLogo(ctx, x, y, scale) {
   const dots = [[19.07,15.45,2.75,1],[23.63,12.74,2.67,1],[28.71,11.26,2.59,1],[34.01,11.10,2.50,1],[39.18,12.27,2.42,1],[43.89,14.69,2.34,1],[47.85,18.22,2.26,1],[50.79,22.63,2.18,0],[52.54,27.63,2.09,0],[52.98,32.92,2.01,0],[52.08,38.14,1.93,0],[49.91,42.97,1.85,0],[46.59,47.11,1.77,0],[42.34,50.28,1.68,0],[37.44,52.28,1.60,0],[32.18,53.00,1.52,0],[26.92,52.38,1.44,0],[21.98,50.46,1.36,0],[46.10,32.00,2.65,1]];
   dots.forEach(([cx,cy,r,bright])=>{ctx.beginPath();ctx.arc(x+cx*scale,y+cy*scale,r*scale,0,Math.PI*2);ctx.fillStyle=bright?"#079669":"#063d29";ctx.fill();});
 }
-async function downloadReceiptImage() {
+async function createReceiptImageBlob() {
   const canvas = document.createElement("canvas"); canvas.width = 1080; canvas.height = 1080;
   const ctx = canvas.getContext("2d");
   ctx.fillStyle = "#063d29"; ctx.fillRect(0,0,1080,1080);
@@ -740,6 +740,9 @@ async function downloadReceiptImage() {
   ctx.font = "400 26px Satoshi, Arial, sans-serif"; ctx.fillStyle = "#52705f"; ctx.fillText("claimia.vercel.app", 120, 972);
   const blob = await new Promise((resolve)=>canvas.toBlob(resolve,"image/png"));
   if (!blob) throw new Error("Image failed");
+  return blob;
+}
+function downloadReceiptImageBlob(blob) {
   const url = URL.createObjectURL(blob); const link = document.createElement("a");
   link.href = url; link.download = "Claimia-Evidence-Receipt.png";
   document.body.append(link); link.click(); link.remove();
@@ -751,8 +754,27 @@ if (shareXBtn) shareXBtn.addEventListener("click", async () => {
   const caption = shareState.live
     ? `Every claim leaves a trail. I investigated a claim with Claimia and kept the receipt. ${shareState.verdict}, ${shareState.total} evidence paid. https://claimia.vercel.app`
     : `Every claim leaves a trail. I ran a mock Claimia investigation and kept the receipt. ${shareState.verdict}, ${shareState.total} simulated, no real payment. https://claimia.vercel.app`;
-  try { await downloadReceiptImage(); say("Image downloaded. Attach it to your post."); }
-  catch { say("Image download failed. Opening X with caption."); }
+  let blob = null;
+  try { blob = await createReceiptImageBlob(); }
+  catch { say("Receipt image could not be prepared. Opening X with caption."); }
+  if (blob && typeof File !== "undefined" && navigator.share && navigator.canShare) {
+    const file = new File([blob], "Claimia-Evidence-Receipt.png", { type: "image/png" });
+    const shareData = { title: "Claimia evidence receipt", text: caption, files: [file] };
+    if (navigator.canShare(shareData)) {
+      try {
+        await navigator.share(shareData);
+        say("Choose X in the share sheet, then post or ignore.");
+        return;
+      } catch (error) {
+        if (error && error.name === "AbortError") { say("Share closed. Nothing was posted."); return; }
+        say("Phone sharing could not open. Downloading the image and opening X instead.");
+      }
+    }
+  }
+  if (blob) {
+    downloadReceiptImageBlob(blob);
+    say("Image downloaded. Attach it to your X post.");
+  }
   window.open(`https://x.com/intent/post?text=${encodeURIComponent(caption)}`, "_blank", "noopener");
 });
 

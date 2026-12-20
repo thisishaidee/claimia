@@ -135,7 +135,7 @@ class FakeStorage {
 
 async function flush() { for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0)); }
 
-function makeWorld(storage = new FakeStorage(), worldOptions: { failInvestigate?: boolean } = {}) {
+function makeWorld(storage = new FakeStorage(), worldOptions: { failInvestigate?: boolean; nativeFileShare?: boolean } = {}) {
   const counts = { plan: 0, investigate: 0 };
   const blobs: Blob[] = [];
   const clipboard: string[] = [];
@@ -167,10 +167,11 @@ function makeWorld(storage = new FakeStorage(), worldOptions: { failInvestigate?
       open: (url: string) => { opened.push(url); },
       print: () => { prints++; },
     };
-    const navigatorObj = {
+    const navigatorObj: any = {
       clipboard: { writeText: async (text: string) => { clipboard.push(text); } },
       share: async (data: unknown) => { shares.push(data); },
     };
+    if (worldOptions.nativeFileShare) navigatorObj.canShare = (data: any) => Array.isArray(data.files) && data.files[0]?.type === "image/png";
     const urlObj = {
       createObjectURL: (blob: Blob) => { blobs.push(blob); return `blob:${blobs.length}`; },
       revokeObjectURL: () => {},
@@ -256,6 +257,23 @@ describe("browser investigation journey", () => {
     expect(world.opened.at(-1)).toContain("x.com/intent/post");
     expect(decodeURIComponent(world.opened.at(-1)!)).toContain("mock Claimia investigation");
     expect(decodeURIComponent(world.opened.at(-1)!)).toContain("no real payment");
+  });
+
+
+  it("Share on X uses native file sharing with image and caption when supported", async () => {
+    const world = makeWorld(new FakeStorage(), { nativeFileShare: true });
+    world.storage.setItem("claimiaInvestigation", JSON.stringify({ claim: DEMO, budgetCents: 10, mode: "mock" }));
+    world.storage.setItem("claimiaMockConfirmed", "1");
+    const receipt = await world.load("receipt");
+    await receipt.querySelector("#share-x-btn").click(); await flush();
+    const shared = world.shares.at(-1) as any;
+    expect(shared.text).toContain("mock Claimia investigation");
+    expect(shared.text).toContain("no real payment");
+    expect(shared.files).toHaveLength(1);
+    expect(shared.files[0].name).toBe("Claimia-Evidence-Receipt.png");
+    expect(shared.files[0].type).toBe("image/png");
+    expect(world.opened).toEqual([]);
+    expect(receipt.querySelector("#action-status").textContent).toContain("Choose X");
   });
 
   it("empty, invalid and expired references never render stored receipt contents", async () => {

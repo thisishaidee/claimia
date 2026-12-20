@@ -430,3 +430,5 @@ footer a:hover{color:var(--deep);text-decoration:underline}
   *,*::before,*::after{animation:none!important;transition:none!important}
   html{scroll-behavior:auto}
 }
+
+.verdict-meaning{color:var(--ink2);font-size:13px;line-height:1.55;margin-top:8px;max-width:68ch}.ev-category{color:var(--green);font-size:.82rem;font-weight:500;margin-bottom:3px}.ev-finding{color:var(--ink2);font-size:14px;line-height:1.55;margin-top:7px}.ev-relation{color:var(--deep);font-size:13px;font-weight:500;margin-top:7px}

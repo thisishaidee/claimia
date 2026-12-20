@@ -115,9 +115,19 @@ function renderBreakdown(plan) {
   });
 }
 
+const EVIDENCE_CATEGORY = {
+  brief: "Market movement",
+  network: "Network activity",
+  "event-risk": "Scheduled events",
+  stablecoins: "Stablecoin control information",
+  "stablecoin-events": "Blacklist and freeze history",
+  research: "Coin research",
+};
+
 function shoppingRows(plan) {
   const rows = plan.shoppingList.items.map((item) => ({
     kind: "approved",
+    category: EVIDENCE_CATEGORY[item.id] || "Approved evidence",
     title: item.title,
     purpose: item.reason,
     provider: "Blockchain IQ x402 catalog",
@@ -128,6 +138,7 @@ function shoppingRows(plan) {
   for (const refusal of plan.shoppingList.refusals) {
     rows.push({
       kind: "refused",
+      category: refusal.evidenceTitle ? "Approved evidence held back" : "Unsupported by available evidence",
       title: refusal.evidenceTitle || "No evidence purchase",
       purpose: refusal.evidenceTitle
         ? "Held back by the engine policy before any purchase."
@@ -153,6 +164,7 @@ function renderShopping(plan) {
   rows.forEach((item) => {
     const row = element("article", "shop-row");
     const main = element("div", "shop-main");
+    main.append(element("p", "shop-category", item.category));
     main.append(element("h3", "", item.title));
     main.append(element("p", "shop-purpose", item.purpose));
     if (item.event && item.kind === "approved") main.append(element("p", "shop-purpose", eventNote));

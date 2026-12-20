@@ -285,3 +285,5 @@ footer a{text-underline-offset:4px}
   *,*:before,*:after{animation:none!important;transition:none!important}
   html{scroll-behavior:auto}
 }
+
+.shop-category{color:var(--green);font-size:.86rem;font-weight:500;margin-bottom:3px}
